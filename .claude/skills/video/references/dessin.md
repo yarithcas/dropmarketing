@@ -7,7 +7,7 @@ Quand l'utilisateur n'a pas accepté de génération payante, Iris dessine les p
 Dans `videos/<épisode>/medias/` :
 
 - `_commun.svg` : les couleurs, les filtres, les personnages et les décors, une seule fois.
-- `s1.svg`, `s2.svg`… : un plan par fichier. `<!-- inclure _commun.svg -->` insère le fichier commun.
+- `s1.svg`, `s2.svg`… : un plan par fichier. `<!-- inclure _commun.svg -->` insère le fichier commun. L'épisode suivant d'une série reprend le même : `<!-- inclure ../../<premier épisode>/medias/_commun.svg -->`.
 
 `data-duree="4"` sur le `<svg>` donne un clip de 4 secondes. Sans lui, c'est une image fixe. Prévois 1 seconde de plus que la scène : le montage coupe. `data-ips="15"` donne un rendu papier découpé et se dessine deux fois plus vite.
 

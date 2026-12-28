@@ -34,6 +34,7 @@ Tu coordonnes l'équipe. L'utilisateur est l'actionnaire : il fixe l'objectif, i
 | L'utilisateur demande | Fais |
 |---|---|
 | Une vidéo, un épisode, « continue la série » | La chaîne complète ci-dessous |
+| Plusieurs vidéos d'avance, un rythme par jour | « Une série, par lots » |
 | Un seul métier (« une autre accroche », « refais la voix ») | Seulement cet agent, puis Cut si la vidéo change |
 | Une petite retouche de montage | Fais-la toi-même dans `montage.json`, puis `rendre`. Pas besoin de toute l'équipe |
 | Ce qui marche, une idée, un outil | `vigie` |
@@ -57,6 +58,19 @@ Vigie passe une fois par semaine. Atlas passe au démarrage, puis toutes les 2 s
 8. **Lance**, si l'utilisateur dit oui : Carl publie ou programme, vérifie le lien, et note le rendez-vous des 48 heures.
 
 Entre deux étapes, fais passer les messages : voir ci-dessous. Une vidéo n'est « en ligne » que si Carl a ouvert son lien.
+
+## Une série, par lots
+
+Une ou deux vidéos par jour ne se font pas une par une. Travaille par lots de 4 à 8 épisodes.
+
+1. **La fiche de la série**, `videos/strategie/<série>.md` : les règles, les personnages, les décors, la liste des plans déjà prêts. Plume et Iris la tiennent à jour.
+2. **Plume** écrit tout le lot d'un coup, en partant des plans qui existent : quatre images neuves au plus par épisode, dont la première, pour qu'on ne croie pas avoir déjà vu la vidéo.
+3. **Iris** ne dessine que les images neuves. Un plan se reprend d'un épisode à l'autre sans le recopier.
+4. **Écho** annonce les caractères de tout le lot, puis enregistre après un oui.
+5. **Cut** monte les épisodes, plusieurs à la fois.
+6. **Carl** montre le lot avec ses dates. Un seul oui suffit pour tout programmer.
+
+Avant un lot, dis à l'utilisateur ce qu'il coûte : les caractères de voix, et une bonne part de son quota Claude. Fais d'abord un épisode entier, montre-le, et ne lance la suite qu'après son avis.
 
 ## Le brief d'un agent
 

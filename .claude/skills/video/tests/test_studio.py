@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -123,6 +124,13 @@ class Minutage(Atelier):
         scenes[1]["duree"] = 4
         with self.assertRaisesRegex(ErreurStudio, "silence"):
             self.montage({"scenes": scenes, "audio": voix})
+
+    def test_plan_repris_d_un_autre_episode(self):
+        voisin = self.dossier.parent / "premier/medias"
+        voisin.mkdir(parents=True, exist_ok=True)
+        shutil.copy(self.dossier / "medias/compteur.mp4", voisin / "s5.mp4")
+        m = self.montage({"scenes": [{"id": "a", "source": "premier/medias/s5.mp4", "duree": 1}]})
+        self.assertEqual(m.scenes[0].source, voisin / "s5.mp4")
 
     def test_paroles_differentes_de_la_voix(self):
         with self.assertRaisesRegex(ErreurStudio, "ne correspondent pas"):

@@ -40,7 +40,7 @@ Ce que l'utilisateur veut pour toutes ses vidéos se règle une fois dans `video
 }
 ```
 
-Les chemins partent du dossier de l'épisode. Un fichier du dépôt s'écrit depuis la racine (`hero.png`).
+Les chemins partent du dossier de l'épisode. Un fichier du dépôt s'écrit depuis la racine (`hero.png`). **Un plan d'un autre épisode se reprend tel quel** : `"source": "le-premier/medias/s5.mp4"`. C'est ce qui permet de tenir le rythme d'une série : quelques images neuves, le reste déjà prêt.
 
 ## 2. Montage
 

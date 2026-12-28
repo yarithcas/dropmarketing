@@ -235,6 +235,18 @@ class Controle(Atelier):
         self.assertIn("première seconde", self.messages(m))
 
 
+class Noir(Atelier):
+    def test_le_noir_voulu_n_est_pas_une_panne(self):
+        def constats(**d):
+            m = self.montage({"scenes": [{"id": "s1", "source": "medias/uni.png", "duree": 1}, {"id": "s2", "fond": "#000000", "duree": 1, **d},
+                                         {"id": "s3", "source": "medias/uni.png", "duree": 1}]})
+            sortie = self.dossier / "rendus/noir.mp4"
+            encoder(m, sortie, None, True)
+            return " | ".join(c.message for c in controle.verifier_fichier(sortie, m) if c.grave)
+        self.assertIn("Image noire de 1.0 s", constats())
+        self.assertNotIn("Image noire", constats(noir=True))
+
+
 class Vote(Atelier):
     SCENES = [{"id": "s1", "source": "medias/uni.png", "duree": 3}, {"id": "vote", "fond": "sombre", "duree": 6}]
     VOTE = {"scene": "vote", "question": "Que doit faire *Lucie* ?", "a": "Remettre le manteau", "b": "L'enfermer dans l'armoire et partir"}

@@ -144,7 +144,7 @@ SCHEMAS = {
         "id": str, "source": str, "paroles": str, "voix": str, "avant": NOMBRE, "apres": NOMBRE,
         "duree": NOMBRE, "debut": NOMBRE,
         "vitesse": NOMBRE, "cadrage": CADRAGES, "centre": list, "largeur": NOMBRE, "position": POSITIONS,
-        "fond": (str, list), "assombrir": NOMBRE,
+        "fond": (str, list), "assombrir": NOMBRE, "noir": bool,
         "mouvement": MOUVEMENTS, "intensite": NOMBRE,
         "luminosite": NOMBRE, "contraste": NOMBRE, "saturation": NOMBRE,
         "transition": TRANSITIONS, "duree_transition": NOMBRE,

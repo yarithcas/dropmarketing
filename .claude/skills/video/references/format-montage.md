@@ -81,6 +81,7 @@ La durée d'une scène vient, dans cet ordre :
 | `largeur`, `position` | Taille et place de l'image pour `carte` et `entier` ; position `haut`, `centre`, `bas` |
 | `fond` | Couleur (`#rrggbb` ou nom de la charte) ou dégradé `["#haut", "#bas"]` |
 | `assombrir` | 0 à 1, pour détacher un texte |
+| `noir` | `true` : l'écran s'éteint exprès pendant cette scène, le contrôle ne le signale pas comme une panne |
 | `mouvement` | `fixe`, `zoom-avant`, `zoom-arriere`, `pan-gauche`, `pan-droite`, `pan-haut`, `pan-bas` |
 | `intensite` | Force du mouvement : 0.1 agrandit de 10 % |
 | `luminosite`, `contraste`, `saturation` | 1 = inchangé. Sert à raccorder deux plans |

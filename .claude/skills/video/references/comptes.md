@@ -43,7 +43,7 @@ Un nom de 24 signes au plus et une bio de 80 signes marchent donc sur les deux. 
 3. Choisis un mot de passe que tu n'utilises nulle part ailleurs.
 4. Recopie le nom d'utilisateur, le nom affiché et la bio préparés par Carl. Ajoute la photo.
 5. Dans les réglages de sécurité, active la double authentification.
-6. Passe en compte professionnel, dans les réglages du compte. **Instagram** : « Créateur » pour une série de fiction, « Entreprise » pour une marque. **TikTok** : « Entreprise » si on publie avec Buffer.
+6. **Instagram** : passe en compte professionnel, « Créateur » pour une série de fiction, « Entreprise » pour une marque. **TikTok** : reste en compte personnel si l'objectif est le programme qui paie les créateurs. « Entreprise » seulement pour une marque, ou si l'outil de publication refuse le compte personnel et que l'utilisateur est d'accord.
 7. Dis à Carl : « c'est fait », avec les noms choisis. Jamais le mot de passe.
 
 Le compte professionnel permet de programmer et de voir les statistiques. Sur TikTok, un compte entreprise n'a pas accès aux chansons du catalogue général pour un usage commercial. L'équipe fabrique sa musique : ce n'est pas un problème.
@@ -61,7 +61,9 @@ Dans cet ordre :
 
 **La règle qui décide.** Si l'étiquette ne peut pas être posée par un chemin, ce chemin ne publie pas tout seul. Buffer sait envoyer une notification au lieu de publier (`notification`) : l'utilisateur ouvre l'application, active l'étiquette, publie.
 
-**Publication automatique avec Buffer** : comptes Instagram créateur ou entreprise, et comptes TikTok entreprise. Un compte Instagram personnel ne reçoit que des notifications.
+**Publication automatique avec Buffer** : comptes Instagram créateur ou entreprise. Un compte Instagram personnel ne reçoit que des notifications. Pour TikTok, Buffer se contredit : sa page buffer.com/tiktok, lue le 28 décembre 2026, accepte les comptes personnels (« Buffer supports both business and personal TikTok accounts »), son centre d'aide demande un compte Entreprise. Essaie en personnel.
+
+**À vérifier** : le programme de récompenses de TikTok refuse-t-il les comptes Entreprise ? Les pages officielles n'ont pas pu être lues le 28 décembre 2026. Dans le doute, ne fais jamais passer un compte TikTok en Entreprise sans l'accord de l'utilisateur.
 
 **Programmer dans l'application** :
 - Instagram : compte professionnel, 75 jours à l'avance au plus, 25 publications par jour au plus.
@@ -110,7 +112,7 @@ Tenu par Carl. Aucun mot de passe, aucun code, aucun téléphone, aucun e-mail.
 - Nom d'utilisateur : …
 - Nom affiché : …
 - Bio : …
-- Photo : medias/profil.png, dessinée par Iris
+- Photo : chartes/profil.png, dessinée par Iris
 
 ## État
 

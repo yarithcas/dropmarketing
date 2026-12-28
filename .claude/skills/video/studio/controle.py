@@ -153,6 +153,14 @@ def _contraste(m, e) -> list[Constat]:
     return []
 
 
+def _noir_voulu(m, debut: float, fin: float) -> bool:
+    """Vrai si tout le passage noir tombe dans des scènes où l'histoire éteint la lumière."""
+    if m is None:
+        return False
+    touchees = [s for s in m.scenes if s.debut / m.ips < fin - 0.05 and debut + 0.05 < (s.debut + s.images) / m.ips]
+    return bool(touchees) and all(s.d.get("noir") for s in touchees)
+
+
 def verifier_fichier(fichier: Path, attendu=None, mesures: dict | None = None) -> list[Constat]:
     """Vérifie le MP4 livré, tel que la plateforme le recevra."""
     c: list[Constat] = []
@@ -177,8 +185,9 @@ def verifier_fichier(fichier: Path, attendu=None, mesures: dict | None = None) -
         "ffmpeg", "-nostats", "-i", fichier, "-vf", "blackdetect=d=0.25:pix_th=0.06,freezedetect=n=0.0004:d=2.5",
         "-af", "ebur128=peak=true", "-f", "null", "-",
     ]).stderr.decode("utf-8", "replace")
-    for debut, fin in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", rapport):
-        c.append(Constat(True, f"Image noire de {_heure(float(debut))} à {_heure(float(fin))}."))
+    for debut, fin in ((float(a), float(b)) for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", rapport)):
+        if not _noir_voulu(attendu, debut, fin):
+            c.append(Constat(True, f"Image noire de {_heure(debut)} à {_heure(fin)}. Voulue par l'histoire ? Mettre « noir »: true sur la scène."))
     for debut in re.findall(r"freeze_start: ([\d.]+)", rapport):
         c.append(Constat(False, f"Image figée pendant plus de 2,5 s à partir de {_heure(float(debut))}."))
     if a:

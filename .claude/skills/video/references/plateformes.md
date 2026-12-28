@@ -1,6 +1,6 @@
 # Règles des plateformes et de la loi
 
-Vérifié le 27 décembre 2026. Vigie met cette page à jour quand une règle change, avec la source et la date. Ce n'est pas un avis juridique.
+Vérifié le 27 décembre 2026, et le 28 pour la partie « Votes et engagement sur TikTok ». Vigie met cette page à jour quand une règle change, avec la source et la date. Ce n'est pas un avis juridique.
 
 ## Zones visibles en 9:16 (1080 × 1920)
 
@@ -24,6 +24,13 @@ Sources : manypixels.co et adkit.so (mesures des gabarits TikTok), admanage.ai (
 - **Union européenne** : l'article 50 du règlement sur l'IA s'applique depuis le 2 août 2026. Un contenu qui fait passer une personne, un lieu ou un événement pour réel doit être signalé comme artificiel. Pour une œuvre manifestement artistique ou de fiction, il suffit de signaler la présence d'IA sans gêner l'œuvre (paragraphe 4). L'Union propose des icônes gratuites et facultatives. Sources : goodwinlaw.com, 3 août 2026 ; artificialintelligenceact.eu, article 50 ; digital-strategy.ec.europa.eu, 25 novembre 2026.
 
 **Pour l'équipe** : on active toujours l'étiquette, même quand l'image est stylisée. Viral la met en tête de sa liste.
+
+## Votes et engagement sur TikTok
+
+- **Engagement manipulé** : un contenu qui tente de manipuler des personnes pour qu'elles envoient des cadeaux, ou gonflent le nombre de « J'aime » ou d'abonnements, n'est pas éligible au fil « Pour toi ». La phrase ne cite ni les commentaires, ni les partages. La page ne parle ni des votes en commentaire, ni de « commente pour voir la suite ». Source : tiktok.com, Règles communautaires, « Intégrité et authenticité », partie « Comportements trompeurs et faux engagement », en vigueur depuis le 24 septembre 2026.
+- **Sondage dans les commentaires** : un créateur l'ajoute en commentant sa propre vidéo, avec 5 réponses au plus et une durée de vote à choisir. Disponible dans le monde entier, selon TikTok. La page ne dit pas si une personne non abonnée peut voter, si tout le monde voit le résultat, ni si le sondage s'épingle. Source : newsroom.tiktok.com, « Say more in the comments », 3 septembre 2026.
+
+**Par prudence** : ne jamais promettre la suite d'une vidéo en échange de « J'aime », d'abonnements ou de commentaires.
 
 ## Revenus des vues
 

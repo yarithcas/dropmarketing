@@ -220,6 +220,37 @@ def travail(a) -> int:
     return 0
 
 
+def dire(a) -> int:
+    from studio import equipe
+    print("Noté : " + equipe.dire(a.episode, a.de, a.a, a.genre, a.texte)[2:])
+    return 0
+
+
+def echanges(a) -> int:
+    from studio import equipe
+    if a.envoyes:
+        print(f"{equipe.Partis().noter(a.episode)} message(s) marqué(s) comme envoyés.")
+        return 0
+    attendent = equipe.sans_reponse(equipe.lire(a.episode))
+    print("Sans réponse :" if attendent else "Personne n'attend de réponse.")
+    for m in attendent:
+        print(f"  {m['a']}, de {m['de']} ({m['genre']}) : {m['texte']}")
+    envois = equipe.a_envoyer(a.episode)
+    if envois:
+        print(f"À passer dans « files » de db_write_files, puis lancer « echanges {a.episode} --envoyes » :")
+        print(json.dumps(envois, ensure_ascii=False))
+    return 0
+
+
+def conseil(a) -> int:
+    from studio import equipe
+    _, envoi, compte = equipe.conseil(Path(a.fichier))
+    print(f"Voix : {compte}")
+    print("À passer dans « files » de db_write_files :")
+    print(json.dumps([envoi], ensure_ascii=False))
+    return 0
+
+
 def restaurer(a) -> int:
     from studio import dossier
     copie = dossier.Copie(a.copie)
@@ -380,6 +411,12 @@ def main() -> int:
              (["--titre"], {"required": True}), (["--resume"], {"required": True, "help": "une ou deux phrases"}),
              (["--version"], {"type": int, "help": "version du document, s'il existe déjà au bureau"}),
              (["--video"], {"help": "opaque_id de la copie légère"}), (["--affiche"], {"help": "opaque_id de la couverture"}))
+    commande("dire", dire, "écrit un message d'un agent à un autre dans le carnet de l'épisode", (["episode"], {}),
+             (["de"], {"help": "qui parle"}), (["a"], {"help": "à qui : un agent, « tous » ou « vous » (l'actionnaire)"}),
+             (["genre"], {"help": "idee, correction, question, reponse, vote ou verdict"}), (["texte"], {"help": "une ou deux phrases"}))
+    commande("echanges", echanges, "montre les messages sans réponse et prépare leur copie pour le bureau", (["episode"], {}),
+             (["--envoyes"], {"action": "store_true", "help": "à lancer une fois les messages copiés au bureau"}))
+    commande("conseil", conseil, "compte les voix d'un conseil et prépare son compte rendu pour le bureau", (["fichier"], {"help": "le compte rendu, en JSON"}))
     commande("restaurer", restaurer, "remet dans videos/ ce que le bureau garde", quoi, copie,
              (["--medias"], {"nargs": "+", "metavar": "FICHIER", "help": "images rapportées avec read_asset"}),
              (["--forcer"], {"action": "store_true", "help": "remplace la version d'ici en cas de désaccord"}))

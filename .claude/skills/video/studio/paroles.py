@@ -35,12 +35,16 @@ def normaliser(texte: str) -> str:
 
 
 def mots_de(texte: str) -> list[str]:
-    """Découpe en mots et colle la ponctuation isolée (« ? », « ! ») au mot précédent."""
+    """Découpe en mots. La ponctuation isolée (« ? », « ! », « » ») suit le mot d'avant, « « » suit celui d'après."""
     sortie: list[str] = []
+    ouvrant = ""
     for brut in re.sub(r"\[[^\]]*\]", " ", texte.replace("*", "")).split():
         if normaliser(brut):
-            sortie.append(brut)
-        elif sortie and brut not in "«—–-":
+            sortie.append(ouvrant + brut)
+            ouvrant = ""
+        elif brut == "«":
+            ouvrant = "«\u00a0"
+        elif sortie and brut not in "—–-":
             sortie[-1] += "\u00a0" + brut
     return sortie
 

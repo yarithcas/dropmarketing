@@ -55,6 +55,20 @@ Et ce que contient `_commun.svg` :
 </defs>
 ```
 
+## Les silhouettes prêtes
+
+`.claude/skills/video/dessins/silhouettes.svg` contient des corps déjà justes. Copie-le dans `medias/_silhouettes.svg`, inclus-le comme `_commun.svg`, puis pose une silhouette :
+
+```svg
+<use href="#femme-dos" x="240" y="700" width="600" height="1100"/>
+```
+
+| De dos | De profil | En pied | Détails |
+|---|---|---|---|
+| `femme-dos`, `homme-dos` | `femme-profil`, `homme-profil` | `femme-debout`, `homme-debout` | `main-telephone`, `oeil`, `porte-entrouverte` |
+
+Les couleurs se règlent sur le `<svg>` du plan : `style="--corps:#0a0c1f;--creux:#151939;--lisere:#ffb547;--ecran:#c9f6ff"`. Le fichier apporte aussi `#halo`, `#lueur`, `#nappe`, `#vignette`, `#papier` et `#grain`. Change la coiffure, le vêtement ou un accessoire pour créer un personnage à toi : deux épisodes ne doivent pas montrer la même personne par accident.
+
 ## Ce qui fait un beau plan
 
 1. **Trois à cinq couches, du fond clair au premier plan presque noir.** Une ombre de papier (`papier`) entre deux couches donne la profondeur.

@@ -12,7 +12,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
-from . import commun
+from . import commun, equipe
 from .commun import EXT_IMAGES, ErreurStudio
 
 EQUIPE = "equipe"  # mémo, statistiques, veilles, stratégies et chartes, communs à tous les épisodes
@@ -217,6 +217,8 @@ def restaurer(quoi: str, copie: Copie, forcer: bool = False) -> dict:
             p.write_bytes(donnees)
             ecrits.append(chemin)
         synchro.noter(chemin, _empreinte(donnees))
+    if "echanges.md" in ecrits:  # le bureau a déjà ces messages
+        equipe.Partis().noter(quoi)
     if quoi == EQUIPE:
         for modele in sorted(MODELES.glob("*")):
             if not (commun.VIDEOS / modele.name).exists():
@@ -232,7 +234,7 @@ def restaurer(quoi: str, copie: Copie, forcer: bool = False) -> dict:
 
 
 AUTEURS = {"1-script": "plume", "2-plans": "iris", "3-son": "echo", "4-montage": "cut", "5-publication": "viral", "6-bilan": "viral",
-           "veille": "vigie", "strategie": "atlas"}
+           "7-lancement": "carl", "comptes": "carl", "veille": "vigie", "strategie": "atlas"}
 
 
 def travail(fichier: Path, titre: str, resume: str, version: int | None = None, video: str | None = None, affiche: str | None = None) -> dict:
@@ -245,7 +247,7 @@ def travail(fichier: Path, titre: str, resume: str, version: int | None = None, 
     if not auteur:
         raise ErreurStudio(f"{fichier.name} : auteur inconnu. Fichiers attendus : {', '.join(AUTEURS)}.")
     contenu = {"agent": auteur, "titre": titre, "resume": resume, "texte": fichier.read_text(encoding="utf-8"),
-               "projet": "" if dossier_ in AUTEURS else dossier_, "date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+               "projet": "" if dossier_ in AUTEURS or fichier.parent == commun.VIDEOS.resolve() else dossier_, "date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     contenu.update({k: v for k, v in (("video", video), ("affiche", affiche)) if v})
     envoi = commun.VIDEOS / ".envoi"
     envoi.mkdir(parents=True, exist_ok=True)

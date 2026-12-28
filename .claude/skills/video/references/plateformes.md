@@ -16,10 +16,20 @@ Sources : manypixels.co et adkit.so (mesures des gabarits TikTok), admanage.ai (
 ## Étiquette « contenu généré par IA »
 
 - **Publicités TikTok** : un contenu créé ou fortement modifié par IA n'est accepté qu'avec l'étiquette AIGC ou une mention claire. Sinon la publicité est refusée ou limitée. Les résultats exagérés et l'image d'une personnalité sans son accord sont interdits. Source : ads.tiktok.com, « Misleading and false content », mise à jour de novembre 2026.
-- **Vidéos TikTok ordinaires** : l'étiquette est demandée pour des images, des voix ou des scènes réalistes faites par IA. La page d'aide officielle n'a pas pu être relue à cette date : à confirmer dans l'application.
-- **Union européenne** : l'article 50 du règlement sur l'IA s'applique depuis le 2 août 2026. Un contenu qui fait passer une personne, un lieu ou un événement pour réel doit être signalé comme artificiel. Source : goodwinlaw.com, 3 août 2026.
+- **Vidéos TikTok ordinaires** : l'étiquette est obligatoire quand une IA a créé ou fortement modifié des scènes ou des personnes d'apparence réaliste. Sans elle, la vidéo peut être retirée, restreinte ou étiquetée d'office. Le texte ne dit rien de la voix seule ni du dessin animé. Source : tiktok.com, Règles communautaires, « Intégrité et authenticité », en vigueur depuis le 24 septembre 2026.
+- **Fil « Pour toi » de TikTok** : chaque personne peut régler la part de contenus IA qu'elle voit. TikTok ne dit pas si ce réglage s'appuie sur l'étiquette. Source : newsroom.tiktok.com, 4 décembre 2026.
+- **Instagram** : depuis le 2 décembre 2026, une image, une vidéo ou une voix IA réaliste sans étiquette n'est plus recommandée. En cas de répétition, tout le profil peut perdre les recommandations. Un contenu clairement stylisé, comme un dessin animé, n'a pas besoin d'étiquette ; la page ne traite pas le cas d'un dessin animé avec une voix réaliste. Instagram dit ne pas pénaliser une vidéo parce qu'elle est étiquetée. Source : creators.instagram.com, 2 décembre 2026.
+- **YouTube Shorts** : une scène réaliste créée par IA doit être déclarée, une animation ou une scène visiblement irréelle non. YouTube peut poser l'étiquette lui-même, et dit qu'elle ne limite ni l'audience ni les revenus. Source : support.google.com/youtube/answer/14328491, page sans date, lue le 27 décembre 2026.
+- **Snapchat Spotlight** : une vidéo entièrement faite par IA n'est plus recommandée depuis juillet 2026. Source : newsroom.snap.com, 31 juillet 2026.
+- **Union européenne** : l'article 50 du règlement sur l'IA s'applique depuis le 2 août 2026. Un contenu qui fait passer une personne, un lieu ou un événement pour réel doit être signalé comme artificiel. Pour une œuvre manifestement artistique ou de fiction, il suffit de signaler la présence d'IA sans gêner l'œuvre (paragraphe 4). L'Union propose des icônes gratuites et facultatives. Sources : goodwinlaw.com, 3 août 2026 ; artificialintelligenceact.eu, article 50 ; digital-strategy.ec.europa.eu, 25 novembre 2026.
 
-**Pour l'équipe** : on active toujours l'étiquette. Viral la met en tête de sa liste.
+**Pour l'équipe** : on active toujours l'étiquette, même quand l'image est stylisée. Viral la met en tête de sa liste.
+
+## Revenus des vues
+
+- **TikTok** : le programme de récompenses ne paie que les vidéos d'au moins 1 minute, à partir de 10 000 abonnés et 100 000 vues en 30 jours. Source : tiktok.com, conditions américaines du 20 juillet 2026. La version européenne n'a pas pu être lue.
+- **YouTube Shorts** : à partir du 1er février 2027, il faut 10 millions de vues qualifiées en 90 jours pour partager les revenus. Source : blog.youtube, 10 août 2026.
+- **Contenu répétitif sur YouTube** : un gabarit répété, un diaporama ou un texte qui défile sans vraie histoire ne peut pas être monétisé. Source : support.google.com/youtube/answer/1311392, lue le 27 décembre 2026.
 
 ## Musique
 

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
 import time
+import unicodedata
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -48,7 +50,10 @@ def relatif(p: Path) -> str:
 
 
 def nouveau(a) -> int:
-    nom = a.nom.strip().replace(" ", "-").lower()
+    sans_accent = unicodedata.normalize("NFKD", a.nom.lower().replace("œ", "oe")).encode("ascii", "ignore").decode()
+    nom = re.sub(r"[^a-z0-9]+", "-", sans_accent).strip("-")[:60]
+    if not nom:
+        raise ErreurStudio("Donner un nom avec des lettres ou des chiffres.")
     dossier = VIDEOS / nom
     if dossier.exists():
         raise ErreurStudio(f"{relatif(dossier)} existe déjà.")

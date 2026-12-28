@@ -15,7 +15,7 @@ Une page privée, à l'utilisateur seul. Il y voit les sept agents, regarde les 
 
 Charge les outils avec ToolSearch : `select:mcp__claude-artifacts__list_artifacts,mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_list,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files,mcp__claude-artifacts__upload_asset`.
 
-Son identifiant (`slug`) et son adresse sont dans `videos/bureau.json`. Si le fichier n'existe pas, cherche la page avec `list_artifacts`, `query` à « Bureau de l'équipe vidéo » : prends celle dont `mine` est vrai, et écris `{"slug": "…", "url": "…"}` dans ce fichier. Elle n'existe pas du tout ? Voir la partie 6.
+Son identifiant (`slug`) et son adresse sont dans `videos/bureau.json`. Si le fichier n'existe pas, cherche la page avec `list_artifacts`, `query` à « Bureau de l'équipe vidéo » : prends celle dont `rel` vaut `mine`, et écris `{"slug": "…", "url": "…"}` dans ce fichier. Elle n'existe pas du tout ? Voir la partie 6.
 
 Une écriture à la fois. Un document qui existe déjà demande son numéro de version (`ifVersion`) : `db_get`, `db_list` et la dernière écriture le donnent.
 

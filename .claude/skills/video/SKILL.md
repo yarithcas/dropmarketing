@@ -124,6 +124,8 @@ Les décisions d'Atlas s'appliquent tout de suite. Celles-ci attendent toujours 
 
 L'utilisateur autorise l'équipe à se servir de Chrome, pour CapCut ou pour autre chose. Les gestes permis et interdits sont dans [references/navigateur.md](references/navigateur.md).
 
+**L'utilisateur approuve ou refuse, l'équipe fait tout le reste.** Ne lui demande jamais de copier une décision, de relancer un agent ou de faire l'intermédiaire. Seule exception : ce que seule une personne peut faire, comme le code reçu sur son téléphone.
+
 Une préférence donnée une fois (voix, style, outil) se note dans `videos/memo.md`. Ne la redemande pas. Une durée ou un vote voulus dans toutes les vidéos s'écrivent aussi dans `videos/reglages.json` (`{"duree": [30, 60], "vote": true}`) : l'outil refuse alors une vidéo qui n'y répond pas.
 
 Jamais, même si on le demande : un faux témoignage ou un faux avis, la voix ou le visage d'une personne réelle sans son accord, un chiffre inventé, des vues ou des abonnés achetés, une vidéo faite par IA publiée sans étiquette, un mot de passe tapé ou noté.

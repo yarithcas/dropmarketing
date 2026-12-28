@@ -105,6 +105,8 @@ Les agents vont se parler dans la page, et l'onglet « Discussions » garde tout
 | `a_valider` | Attend son oui | Non |
 | `refusee` | L'utilisateur a dit non | Jamais, même sous une autre forme |
 
+**C'est toi qui relèves ses réponses, jamais lui qui les transmet.** Lis `reunions` au début de chaque tour de travail sur l'équipe et avant chaque livraison, puis applique.
+
 Une fois la décision appliquée, réécris le tableau `decisions` entier avec `"appliquee": true` sur la bonne ligne : un tableau ne se modifie pas par morceaux.
 
 **Lire le cap** : `db_get` sur `bureau/cap` donne ses cinq réponses à Atlas, `objectif`, `public`, `moyens`, `comptes`, `stats`. Recopie-les dans `videos/memo.md`.

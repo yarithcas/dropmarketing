@@ -84,16 +84,12 @@ function pageDecisions() {
   const carte = (d, boutons) => `<div class="decision"><p>${E(d.texte)}</p><p class="meta">Confié à ${E(nom(d.responsable))}. ${E(d.sujet)}</p>${boutons ? `<div class="ligne">${boutons.map(([t, s, c]) => bouton(t, `data-avis="${E(d.r)}|${d.n}|${s}"`, c)).join('')}</div>` : ''}</div>`;
   return ['Décisions', `<section><h3>En attente de ton accord</h3>${att.length ? att.map(d => carte(d, [['Valider', 'validee', 'plein'], ['Refuser', 'refusee']])).join('') : `<p class="vide">Rien à valider. Ce qui touche à l'argent, aux comptes, à une mise en ligne ou à la stratégie attend toujours ton oui ici.</p>`}</section>
 ${adop.length ? `<section><h3>Atlas a tranché</h3>${adop.map(d => carte(d, [['Annuler', 'refusee']])).join('')}</section>` : ''}${ok.length ? `<section><h3>Validées par toi</h3>${ok.map(d => carte(d)).join('')}</section>` : ''}
-${ok.length + adop.length ? `<section class="ordre"><p>${plus(ok.length + adop.length, 'décision est prête', 'décisions sont prêtes')} à lancer. Copie l'ordre et colle-le dans ta conversation avec Claude : l'équipe se met au travail.</p><div class="ligne">${bouton("Copier l'ordre pour Claude", 'data-ordre', 'plein')}<span id="copie" class="meta" role="status"></span></div></section>` : ''}
+${ok.length + adop.length ? `<section class="ordre"><p>L'équipe s'occupe de ${ok.length + adop.length > 1 ? 'ces décisions' : 'cette décision'}. Tu n'as rien d'autre à faire : elle relève tes réponses ici.</p></section>` : ''}
 ${passees.length ? `<details data-k="passees"><summary>Déjà faites ou refusées</summary><ul class="points">${passees.map(d => `<li><span class="${d.appliquee ? 'oui' : 'non'}">${d.appliquee ? 'Faite' : 'Refusée'}</span> ${E(d.texte)}</li>`).join('')}</ul></details>` : ''}`];
 }
 function trancher(id, n, statut) {
   const R = salle.R, r = R?.id === id ? R : reunions.find(x => x.id === id); if (!r) return; const neuf = Reunion.trancher(r, n, statut);
   if (r === R) { salle.R = neuf; enregistrer(); } else { reunions = reunions.map(x => x.id === id ? neuf : x); const { id: _, ...doc } = neuf; ecrire('reunions/' + id, doc); } dessinerTiroir(); peindreMenu(); afficher();
-}
-async function copierOrdre() {
-  const t = "/video applique les décisions prises au bureau :\n" + toutesDecisions().filter(d => ['validee', 'adoptee'].includes(d.statut) && !d.appliquee).map(d => `- ${d.texte} (${nom(d.responsable)})`).join('\n');
-  try { await navigator.clipboard.writeText(t); $('copie').textContent = 'Copié'; } catch { ouvrir(`<div class="fiche"><header>${face('atlas')}<div><h2 id="dlg-titre">Ordre à copier</h2></div>${croix}</header><textarea rows="8" readonly aria-label="Ordre à copier">${E(t)}</textarea></div>`); dlg.querySelector('textarea').select(); }
 }
 async function copierBloc(b) {
   const bloc = b.previousElementSibling, dire = t => { b.textContent = t; clearTimeout(b.minuteur); b.minuteur = setTimeout(() => { b.textContent = 'Copier'; }, 2400); };
@@ -253,9 +249,9 @@ addEventListener('keyup', e => { if (enfoncees.delete(e.code)) pousser(); }); ad
 
 /* ---------- Tous les boutons de la page ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-onglet],[data-agent],[data-parler],[data-travail],[data-cap],[data-avis],[data-debat],[data-sujet],[data-reunion],[data-reprendre],[data-ordre],[data-copier],[data-tout],[data-fermer]'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-onglet],[data-agent],[data-parler],[data-travail],[data-cap],[data-avis],[data-debat],[data-sujet],[data-reunion],[data-reprendre],[data-copier],[data-tout],[data-fermer]'); if (!b) return; const d = b.dataset;
   if ('fermer' in d) fermer(); else if (d.onglet) { if (onglet === d.onglet) fermerTiroir(); else ouvrirTiroir(d.onglet); } else if (d.agent) choisirAgent(d.agent); else if (d.parler) teteATete(d.parler); else if (d.travail) { const w = travaux.find(t => t.id === d.travail); if (w) ficheTravail(w); } else if ('cap' in d) ficheCap();
-  else if (d.avis) { const [r, n, s] = d.avis.split('|'); trancher(r, +n, s); } else if (d.debat) convoquer(`Que changer dans « ${d.debat} » ?`); else if (d.sujet) commencer(d.sujet); else if ('reunion' in d) convoquer(); else if ('ordre' in d) copierOrdre(); else if ('copier' in d) copierBloc(b); else if ('tout' in d) { fermerTiroir(); monde?.ensemble(); }
+  else if (d.avis) { const [r, n, s] = d.avis.split('|'); trancher(r, +n, s); } else if (d.debat) convoquer(`Que changer dans « ${d.debat} » ?`); else if (d.sujet) commencer(d.sujet); else if ('reunion' in d) convoquer(); else if ('copier' in d) copierBloc(b); else if ('tout' in d) { fermerTiroir(); monde?.ensemble(); }
   else if (d.reprendre) { const r = reunions.find(x => x.id === d.reprendre); if (r && sample) { salle.restaurer({ propositions: [], decisions: [], messages: [], votes: null, choix: null, ...structuredClone(r), etat: 'coupee' }); entrerEnSalle(); salle.reprendre(); } }
 });
 $('fermer-tiroir').onclick = fermerTiroir;

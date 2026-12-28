@@ -120,7 +120,8 @@ ${echanges.slice(0, 8).map(e => `- ${nom(e.de)}${e.a ? ' à ' + nom(e.a) : ''} :
 - Personne ne promet la viralité.
 - L'actionnaire est au-dessus de tous. Une décision qu'il a prise n'est plus rediscutée.
 - Seule exception : faux témoignage, imitation d'une personne réelle sans accord, vidéo IA publiée sans étiquette, chiffre inventé, compte créé par un robot. L'équipe refuse en une phrase et propose une autre voie.
-- N'écris jamais de réplique à la place de l'actionnaire.`;
+- N'écris jamais de réplique à la place de l'actionnaire.
+- L'actionnaire approuve ou refuse, l'équipe fait tout le reste. Ne lui demande jamais de copier, de transmettre ou de relancer quoi que ce soit.`;
   consigneDebat() {
     const R = this.R, table = this.propositions(), dit = this.dit(), vient = R.messages.at(-1)?.qui === 'vous', reste = LETTRES[table.length];
     return `Tu fais parler une équipe de huit agents IA pendant une vraie réunion de travail. L'équipe crée des vidéos courtes par IA (TikTok, Reels, Shorts). L'utilisateur est l'actionnaire : il écoute et peut intervenir.
@@ -168,6 +169,7 @@ RÈGLES
 - Compare les idées sur l'objectif de l'actionnaire, l'effort et le risque. Tu peux suivre le vote, aller contre, ou prendre une idée en y ajoutant la correction d'un autre. Si tu vas contre le vote, dis pourquoi.
 - 2 à 4 phrases orales, 65 mots au maximum, en français. Tu tutoies l'actionnaire.
 - N'invente aucun chiffre. Ne promets jamais la viralité.
+- L'actionnaire approuve ou refuse, l'équipe fait tout le reste. Ne lui demande jamais de copier ou de transmettre quoi que ce soit.
 - Puis 2 à 4 décisions concrètes, faisables cette semaine, chacune confiée à un agent (${AGENTS.map(a => a.id).join(', ')}).
 - "accord" vaut true quand la décision dépense de l'argent ou des crédits, touche à un compte, met une vidéo en ligne, change la stratégie, ajoute ou remplace un agent : elle attendra le oui de l'actionnaire. Sinon false : l'équipe s'y met.
 

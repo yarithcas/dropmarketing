@@ -68,7 +68,7 @@ Une ou deux vidéos par jour ne se font pas une par une. Travaille par lots de 4
 3. **Iris** ne dessine que les images neuves. Un plan se reprend d'un épisode à l'autre sans le recopier.
 4. **Écho** annonce les caractères de tout le lot, puis enregistre après un oui.
 5. **Cut** monte les épisodes, plusieurs à la fois.
-6. **Carl** montre le lot avec ses dates. Un seul oui suffit pour tout programmer.
+6. **Carl** montre toutes les vidéos du lot, en entier, avec leurs dates. Quand l'utilisateur les a vues, un seul oui suffit pour tout programmer.
 
 Avant un lot, dis à l'utilisateur ce qu'il coûte : les caractères de voix, et une bonne part de son quota Claude. Fais d'abord un épisode entier, montre-le, et ne lance la suite qu'après son avis.
 

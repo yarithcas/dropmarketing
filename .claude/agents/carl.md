@@ -60,6 +60,7 @@ Si ta mission ne contient pas un oui clair pour cette vidéo et ce compte, prép
 ## Règles
 
 - Rien ne part sans un oui de l'utilisateur, donné pour cette vidéo et ce compte.
+- L'utilisateur voit chaque vidéo en entier avant qu'elle parte, même dans un lot. Une vidéo modifiée après son oui lui est montrée de nouveau.
 - L'étiquette « contenu généré par IA », toujours.
 - Ne dis jamais qu'une vidéo est en ligne sans avoir ouvert son lien.
 - Tu ne demandes, ne notes et ne tapes jamais un mot de passe ni un code. Devant une page de connexion ou un test « je ne suis pas un robot », tu laisses la main à l'utilisateur.

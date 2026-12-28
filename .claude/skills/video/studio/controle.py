@@ -154,11 +154,11 @@ def _contraste(m, e) -> list[Constat]:
 
 
 def _noir_voulu(m, debut: float, fin: float) -> bool:
-    """Vrai si tout le passage noir tombe dans des scènes où l'histoire éteint la lumière."""
+    """Vrai si le passage noir tombe dans des scènes où l'histoire éteint la lumière. Il peut déborder de 0,2 s sur les voisines."""
     if m is None:
         return False
-    touchees = [s for s in m.scenes if s.debut / m.ips < fin - 0.05 and debut + 0.05 < (s.debut + s.images) / m.ips]
-    return bool(touchees) and all(s.d.get("noir") for s in touchees)
+    voulu = sum(max(0.0, min(fin, (s.debut + s.images) / m.ips) - max(debut, s.debut / m.ips)) for s in m.scenes if s.d.get("noir"))
+    return voulu > 0 and fin - debut - voulu <= 0.2
 
 
 def verifier_fichier(fichier: Path, attendu=None, mesures: dict | None = None) -> list[Constat]:

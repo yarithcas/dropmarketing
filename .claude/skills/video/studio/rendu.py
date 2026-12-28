@@ -762,14 +762,21 @@ class Montage:
         self.y_st = d["y"] * self.h if "y" in d else y[d.get("position", "bas")]
         self.l_st = self.largeur_utile(self.y_st + hauteur / 2)
         signes = max(12, int(self.l_st / (self.style_st.taille * 0.55)))
+        # Ils se taisent pendant un vote, et pendant les scènes ou les textes nommés dans « masquer ».
+        coupures = [(debut, fin) for debut, fin, _ in self.votes]
+        for nom in d.get("masquer", []):
+            trouves = [(c.debut, c.fin) for c in self.calques if c.id == nom] + [(s.debut, s.debut + s.images) for s in self.scenes if s.id == nom]
+            if not trouves:
+                raise ErreurStudio(f"sous_titres.masquer : « {nom} » n'est ni une scène ni un texte.")
+            coupures += trouves
         groupes = grouper(self.mots, d.get("mots_par_ecran", 3), min(22, signes + 6))
         for i, g in enumerate(groupes):
             fin = g[-1].fin + 0.3
             if i + 1 < len(groupes) and groupes[i + 1][0].debut < fin + 0.3:
                 fin = groupes[i + 1][0].debut
             a, b = round(g[0].debut * self.ips), min(self.images, round(fin * self.ips))
-            for debut_vote, fin_vote, _ in self.votes:
-                b = a if debut_vote <= a < fin_vote else min(b, debut_vote) if a < debut_vote else b
+            for debut, fin in coupures:
+                b = a if debut <= a < fin else min(b, debut) if a < debut else b
             if b > a:
                 self.groupes.append((a, b, g))
 

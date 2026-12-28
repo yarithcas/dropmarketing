@@ -169,7 +169,7 @@ SCHEMAS = {
     "sous_titres": {
         "mots": str, "position": POSITIONS, "y": NOMBRE, "taille": NOMBRE,
         "mots_par_ecran": int, "surlignage": ("couleur", "boite", "aucun"),
-        "couleur": str, "accent": str, "majuscules": bool, "note": str,
+        "couleur": str, "accent": str, "majuscules": bool, "masquer": list, "note": str,
     },
     "audio": {
         "voix": (dict, list), "musique": dict, "bruitages": list, "note": str,

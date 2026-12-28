@@ -123,6 +123,7 @@ Styles : `accroche` (gros, contour, lisible sur tout), `titre` (sombre, sur fond
 | `taille`, `couleur`, `accent`, `majuscules` | Apparence |
 | `mots_par_ecran` | 3 par défaut |
 | `surlignage` | `couleur` (défaut), `boite`, `aucun` |
+| `masquer` | Scènes ou textes pendant lesquels ils se taisent : `["accroche"]`, quand l'accroche écrite dit déjà la même chose que la voix |
 
 ## 5. Vote
 

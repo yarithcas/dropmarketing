@@ -171,6 +171,20 @@ class Minutage(Atelier):
             self.assertFalse(t.lower().endswith((" de", " la", " une", " le")), t)
 
 
+class SousTitres(Atelier):
+    def test_masques_pendant_l_accroche(self):
+        d = {"scenes": [{"id": "a", "paroles": "Il a reçu une photo de lui, prise demain."}, {"id": "b", "paroles": "Le problème ? Sur la photo, il pleure."}],
+             "textes": [{"id": "accroche", "texte": "Une photo de demain", "style": "accroche", "scene": "a", "duree": 1.5}],
+             "audio": {"voix": {"fichier": "audio/voix.wav"}}, "sous_titres": {"masquer": ["accroche"]}}
+        m = self.montage(d)
+        self.assertTrue(m.groupes)
+        self.assertGreaterEqual(min(a for a, _, _ in m.groupes), 45, "aucun sous-titre pendant l'accroche")
+        self.assertEqual(" ".join(x.mot for x in m.mots).replace("\u00a0", " "), PHRASE, "le fichier SRT reste complet")
+        d["sous_titres"]["masquer"] = ["inconnu"]
+        with self.assertRaisesRegex(ErreurStudio, "inconnu"):
+            self.montage(d)
+
+
 class ImageRendue(Atelier):
     def test_couleur_fidele_apres_encodage(self):
         m = self.montage({"scenes": [{"source": "medias/uni.png", "duree": 0.5}]})

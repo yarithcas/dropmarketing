@@ -13,7 +13,7 @@ export function enPage(t) {
  while(i<L.length){
   const l=L[i],h=l.match(/^(#{1,6})\s+(.*)/);
   if(!l.trim())i++;
-  else if(/^\s*```/.test(l)){const b=[];for(i++;i<L.length&&!/^\s*```/.test(L[i]);i++)b.push(L[i]);i++;o.push('<pre>'+b.join('\n').replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')+'</pre>')}
+  else if(/^\s*```/.test(l)){const b=[];for(i++;i<L.length&&!/^\s*```/.test(L[i]);i++)b.push(L[i]);i++;o.push('<div class="bloc"><pre>'+b.join('\n').replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')+'</pre><button class="b" type="button" data-copier aria-live="polite">Copier</button></div>')}
   else if(tab.test(l)&&/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')){const t=cases(l),r=[];for(i+=2;i<L.length&&tab.test(L[i]);i++)r.push(cases(L[i]));o.push(`<div class="defile" tabindex="0"><table><thead><tr>${t.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
   else if(h){const n=h[1].length<3?4:5;o.push(`<h${n}>${enLigne(h[2])}</h${n}>`);i++}
   else if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){o.push('<hr>');i++}

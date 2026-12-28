@@ -95,6 +95,11 @@ async function copierOrdre() {
   const t = "/video applique les décisions prises au bureau :\n" + toutesDecisions().filter(d => ['validee', 'adoptee'].includes(d.statut) && !d.appliquee).map(d => `- ${d.texte} (${nom(d.responsable)})`).join('\n');
   try { await navigator.clipboard.writeText(t); $('copie').textContent = 'Copié'; } catch { ouvrir(`<div class="fiche"><header>${face('atlas')}<div><h2 id="dlg-titre">Ordre à copier</h2></div>${croix}</header><textarea rows="8" readonly aria-label="Ordre à copier">${E(t)}</textarea></div>`); dlg.querySelector('textarea').select(); }
 }
+async function copierBloc(b) {
+  const bloc = b.previousElementSibling, dire = t => { b.textContent = t; clearTimeout(b.minuteur); b.minuteur = setTimeout(() => { b.textContent = 'Copier'; }, 2400); };
+  try { await navigator.clipboard.writeText(bloc.textContent); dire('Copié'); }
+  catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(bloc); s.removeAllRanges(); s.addRange(r); dire('Sélectionné'); }
+}
 function compteRendu(r) {
   const n = compter(r), choix = r.propositions?.find(p => p.lettre === r.choix);
   return `${r.propositions?.length ? `<ul class="idees">${r.propositions.map(p => `<li class="${p.lettre === r.choix ? 'choix' : ''}"><span class="jeton ${E(p.lettre)}">${E(p.lettre)}</span><div><b>${E(p.titre)}</b><p class="meta">Idée de ${E(nom(p.auteur))}${r.votes ? `. ${n[p.lettre] ? `${n[p.lettre]} voix : ${E(enListe(voixPour(r, p.lettre).map(nom)))}` : 'Aucune voix'}` : ''}</p></div></li>`).join('')}</ul>${choix ? `<p class="oui">Atlas a choisi l'idée ${E(choix.lettre)}.</p>` : ''}` : ''}${(r.decisions || []).length ? `<ul class="points">${r.decisions.map(d => `<li>${E(d.texte)} <span class="${d.statut === 'refusee' ? 'non' : d.statut === 'a_valider' ? 'meta' : 'oui'}">${d.appliquee ? 'Faite' : { a_valider: 'Attend ton accord', validee: 'Validée par toi', adoptee: 'Adoptée', refusee: 'Refusée' }[d.statut] || ''}</span></li>`).join('')}</ul>` : ''}
@@ -248,9 +253,9 @@ addEventListener('keyup', e => { if (enfoncees.delete(e.code)) pousser(); }); ad
 
 /* ---------- Tous les boutons de la page ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-onglet],[data-agent],[data-parler],[data-travail],[data-cap],[data-avis],[data-debat],[data-sujet],[data-reunion],[data-reprendre],[data-ordre],[data-tout],[data-fermer]'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-onglet],[data-agent],[data-parler],[data-travail],[data-cap],[data-avis],[data-debat],[data-sujet],[data-reunion],[data-reprendre],[data-ordre],[data-copier],[data-tout],[data-fermer]'); if (!b) return; const d = b.dataset;
   if ('fermer' in d) fermer(); else if (d.onglet) { if (onglet === d.onglet) fermerTiroir(); else ouvrirTiroir(d.onglet); } else if (d.agent) choisirAgent(d.agent); else if (d.parler) teteATete(d.parler); else if (d.travail) { const w = travaux.find(t => t.id === d.travail); if (w) ficheTravail(w); } else if ('cap' in d) ficheCap();
-  else if (d.avis) { const [r, n, s] = d.avis.split('|'); trancher(r, +n, s); } else if (d.debat) convoquer(`Que changer dans « ${d.debat} » ?`); else if (d.sujet) commencer(d.sujet); else if ('reunion' in d) convoquer(); else if ('ordre' in d) copierOrdre(); else if ('tout' in d) { fermerTiroir(); monde?.ensemble(); }
+  else if (d.avis) { const [r, n, s] = d.avis.split('|'); trancher(r, +n, s); } else if (d.debat) convoquer(`Que changer dans « ${d.debat} » ?`); else if (d.sujet) commencer(d.sujet); else if ('reunion' in d) convoquer(); else if ('ordre' in d) copierOrdre(); else if ('copier' in d) copierBloc(b); else if ('tout' in d) { fermerTiroir(); monde?.ensemble(); }
   else if (d.reprendre) { const r = reunions.find(x => x.id === d.reprendre); if (r && sample) { salle.restaurer({ propositions: [], decisions: [], messages: [], votes: null, choix: null, ...structuredClone(r), etat: 'coupee' }); entrerEnSalle(); salle.reprendre(); } }
 });
 $('fermer-tiroir').onclick = fermerTiroir;

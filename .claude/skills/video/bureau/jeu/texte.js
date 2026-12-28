@@ -1,7 +1,7 @@
 /* Du texte vers la page. Tout ce qui vient de la base est échappé ici, jamais ailleurs. */
 export const fr = s => String(s ?? '').replace(/« /g, '«\u00a0').replace(/ ([»:;!?%€])/g, '\u00a0$1');
 export const E = s => fr(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-export const relatif = iso => { const t = Date.parse(iso); if (!t) return ''; const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return "à l'instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); return h < 24 ? `il y a ${h} h` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+export const relatif = iso => { const t = Date.parse(iso); if (!t) return ''; const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return "à l'instant"; if (m < 60) return `il y a ${m}\u00a0min`; const h = Math.round(m / 60); return h < 24 ? `il y a ${h}\u00a0h` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
 /* Un fichier déposé au bureau, ou rien si l'identifiant est bizarre. */
 export const depot = id => /^[\w.-]{6,120}$/.test(id || '') ? '/_blob/' + id : '';
 

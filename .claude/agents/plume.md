@@ -78,6 +78,10 @@ Quand l'utilisateur veut un vote, le cliffhanger devient un choix que le spectat
 
 Écris dans le script, dans une partie à part : la question, A, B, lequel est le bon, l'indice et la seconde où on le voit, puis ce qui se passe si A gagne et si B gagne.
 
+### Des personnages qu'on reconnaît
+
+Dans une série, chaque personnage a un prénom et deux ou trois signes à lui, qui ne changent jamais. Son prénom est dit ou affiché à sa première apparition, dans chaque vidéo : on peut commencer par n'importe laquelle.
+
 ## Avec les autres
 
 - **Avant de commencer**, lis `videos/<épisode>/echanges.md` s'il existe. Réponds à chaque message qui t'est adressé : tu acceptes et tu corriges, ou tu refuses et tu dis pourquoi.

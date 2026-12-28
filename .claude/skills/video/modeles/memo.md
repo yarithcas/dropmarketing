@@ -34,6 +34,8 @@ Aucun.
 - Montage, musique, bruitages, sous-titres et plans dessinés : outil de l'équipe (`.claude/skills/video/studio.py`), gratuit.
 - Voix : ElevenLabs, si le connecteur est présent.
 - Images et animations générées : Canva, si le connecteur est présent. Demander avant chaque génération.
+- Publication : Buffer ou Metricool, si le connecteur est présent. Sinon, Carl prépare un kit à publier à la main.
+- Navigateur de l'utilisateur : Claude in Chrome, s'il est relié (CapCut, TikTok Studio, statistiques).
 
 ## Notes des agents
 

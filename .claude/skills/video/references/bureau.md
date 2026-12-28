@@ -53,7 +53,7 @@ python3 .claude/skills/video/studio.py travail videos/ep1/1-script.md --titre "S
 
 La commande affiche ce qu'il faut passer à `db_write_files`. Le texte complet de l'agent part avec : l'équipe le relit pendant les réunions. Ajoute `--version` si le document existe déjà. Dans la page, l'agent se lève et va porter son travail au suivant.
 
-Pour une vidéo, envoie d'abord avec `upload_asset` les deux fichiers que `rendre` a préparés, `…-bureau.mp4` et `…-couverture.jpg`. Puis `travail videos/ep1/4-montage.md` avec `--video` et `--affiche` suivis de leurs `opaque_id`. L'utilisateur la regarde sur la page et peut ouvrir une réunion dessus.
+Pour une vidéo, envoie d'abord avec `upload_asset` les deux fichiers que `rendre` a préparés, `…-bureau.mp4` et `…-couverture.jpg`. Puis `travail videos/ep1/4-montage.md` avec `--video` et `--affiche` suivis de leurs `opaque_id`. Pour des plans ou une charte, une seule image suffit : `--affiche` sans `--video` la montre en haut de la fiche. L'utilisateur la regarde sur la page et peut ouvrir une réunion dessus.
 
 ## 5. Montrer les échanges
 

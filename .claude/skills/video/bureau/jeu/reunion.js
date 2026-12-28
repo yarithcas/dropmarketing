@@ -94,6 +94,12 @@ export class Reunion {
   static trancher(R, n, statut) { return { ...R, decisions: R.decisions.map((d, i) => i === n ? { ...d, statut } : d) }; }
 
   /* ---------- Les consignes ---------- */
+  /* L'épisode dont on parle, et le travail de l'agent à qui l'on parle, sont donnés presque en entier. Les autres, en quelques lignes. */
+  utiles(travaux) {
+    const plat = s => ` ${String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim()} `, sujet = plat(this.R.sujet); let reste = 16000;
+    const fort = t => t.agent === this.R.avec || t.projet && sujet.includes(plat(t.projet)), liste = travaux.slice(0, 12), ordre = [...liste.filter(fort), ...liste.filter(t => !fort(t))];
+    return ordre.map((t, i) => { const texte = String(t.texte || t.resume || '').slice(0, Math.min(reste, fort(t) ? 7000 : i ? 600 : 3000)); reste -= texte.length; return [t, texte]; }).filter(([, texte]) => texte);
+  }
   contexte() {
     const { cap = {}, decisions = [], travaux = [], echanges = [] } = this.dossier(), faits = CAP.filter(([k]) => cap[k]?.trim()).map(([k, l]) => `- ${l} : ${cap[k]}`).join('\n');
     return `DOSSIER
@@ -102,7 +108,7 @@ ${faits || "Aucun cap n'a encore été fixé : si le sujet en dépend, Atlas le 
 Décisions déjà prises :
 ${decisions.slice(0, 10).map(d => `- ${d.texte} (${nom(d.responsable)}${d.statut === 'refusee' ? ', REFUSÉE par l\'actionnaire' : ''})`).join('\n') || 'Aucune.'}
 Derniers travaux de l'équipe :
-${travaux.slice(0, 8).map(t => `- ${nom(t.agent)}, « ${t.titre} » : ${String(t.texte || t.resume || '').slice(0, 900)}`).join('\n') || 'Aucun travail livré pour le moment.'}
+${this.utiles(travaux).map(([t, texte]) => `- ${nom(t.agent)}, « ${t.titre} » : ${texte}`).join('\n') || 'Aucun travail livré pour le moment.'}
 Derniers échanges entre agents :
 ${echanges.slice(0, 8).map(e => `- ${nom(e.de)}${e.a ? ' à ' + nom(e.a) : ''} : ${String(e.texte || '').slice(0, 200)}`).join('\n') || 'Aucun.'}`;
   }
@@ -156,7 +162,7 @@ CE QUI A ÉTÉ DIT
 ${this.dit() || 'Rien.'}
 
 LES IDÉES ET LES VOIX, comptées par la page. N'utilise aucun autre chiffre.
-${table.length ? table.map(p => `${p.lettre} : ${p.titre} (idée de ${nom(p.auteur)}), ${votes ? `${n[p.lettre]} voix${n[p.lettre] ? ' : ' + voixPour(faux, p.lettre).map(nom).join(', ') : ''}` : "pas de vote"}`).join('\n') : "Aucune idée n'a été posée."}
+${table.length ? table.map(p => `${p.lettre} : ${p.titre} (idée ${/^[AEIOUYÉÈÊ]/.test(nom(p.auteur)) ? "d'" : 'de '}${nom(p.auteur)}), ${votes ? `${n[p.lettre]} voix${n[p.lettre] ? ' : ' + voixPour(faux, p.lettre).map(nom).join(', ') : ''}` : "pas de vote"}`).join('\n') : "Aucune idée n'a été posée."}
 
 RÈGLES
 - Compare les idées sur l'objectif de l'actionnaire, l'effort et le risque. Tu peux suivre le vote, aller contre, ou prendre une idée en y ajoutant la correction d'un autre. Si tu vas contre le vote, dis pourquoi.

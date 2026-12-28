@@ -29,6 +29,7 @@ Ce dépôt est public. Seuls les agents et leur outil y sont. Tes vidéos, ta st
 | Fichier | Contenu |
 |---|---|
 | `memo.md` | Ton objectif, la stratégie, tes préférences |
+| `reglages.json` | La durée permise et le vote final. L'outil refuse une vidéo qui n'y répond pas |
 | `veille/`, `strategie/` | Les rapports de Vigie et d'Atlas |
 | `comptes.md` | Tes comptes et le calendrier de publication, tenus par Carl. Aucun mot de passe |
 | `<épisode>/1-script.md` à `7-lancement.md` | Le travail de chaque agent, dans l'ordre |

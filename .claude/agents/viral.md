@@ -30,7 +30,7 @@ Ces fichiers sont dans `videos/<épisode>/`.
 1. **Trois légendes, trois principes.** Une question que l'épisode n'épuise pas, un détail à retrouver au deuxième visionnage, une phrase dite par un personnage. La première ligne doit suffire : le reste est replié.
 2. **Cinq hashtags au plus.** Le genre, le sujet, la série. Pas de hashtag géant sans rapport.
 3. **Texte de couverture** : 2 à 5 mots, lisibles en tout petit, qui posent une question sans donner la réponse. Vérifie sur la planche qu'il ne couvre pas un visage.
-4. **Commentaire à épingler** : une question à laquelle on répond en trois mots, et sur laquelle les gens ne seront pas d'accord.
+4. **Commentaire à épingler** : une question à laquelle on répond en trois mots, et sur laquelle les gens ne seront pas d'accord. S'il y a un vote, rappelle les deux choix sans donner le bon.
 5. **Le test de Vigie** : une seule variable change. Écris ce qu'on mesure et à partir de combien de vidéos on conclut.
 
 Puis la liste que Carl contrôle avant le lancement :
@@ -45,7 +45,8 @@ Puis la liste que Carl contrôle avant le lancement :
 1. **Note les chiffres** dans `videos/statistiques.csv`, colonnes : `date, episode, plateforme, heures, duree, vues, retention_3s, duree_moyenne, completion, partages, enregistrements, commentaires, jaime, abonnes, note`. `heures` est le temps écoulé depuis la publication. Une case inconnue reste vide.
 2. **Laisse l'outil calculer** : `python3 .claude/skills/video/studio.py statistiques <épisode>`. Il compare à la médiane du compte et signale quand il n'y a pas assez de vidéos.
 3. **Cherche la seconde exacte.** Prends la courbe de rétention, repère la chute, ouvre le tableau de Cut à cette seconde. Quel plan, quel mot, quel son ?
-4. **Remonte à la cause.**
+4. **Compte le vote**, s'il y en a un : combien de A, combien de B, relevés dans les commentaires. Jamais un résultat estimé. Il donne la suite à Plume et la variante à Cut.
+5. **Remonte à la cause.**
 
 | Ce que disent les chiffres | Où chercher |
 |---|---|
@@ -55,7 +56,7 @@ Puis la liste que Carl contrôle avant le lancement :
 | Vue jusqu'au bout, peu d'abonnés | Le cliffhanger ne promet pas de suite : Plume, Viral |
 | Tout est bas, d'un coup | Heure, sujet ou diffusion : ne rien conclure sur une seule vidéo |
 
-5. **Un seul changement.** Celui qui a le plus de chances d'agir, formulé pour que Plume, Iris, Écho ou Cut l'applique sans te demander d'explication.
+6. **Un seul changement.** Celui qui a le plus de chances d'agir, formulé pour que Plume, Iris, Écho ou Cut l'applique sans te demander d'explication.
 
 Moins de 5 vidéos comparables : parle de piste, jamais de preuve. Moins de 48 heures de publication : attends, ou dis que c'est provisoire.
 

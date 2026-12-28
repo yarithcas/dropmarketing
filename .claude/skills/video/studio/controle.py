@@ -76,12 +76,17 @@ def verifier_montage(m) -> list[Constat]:
             c += _contraste(m, e)
 
     # Accroche : quelque chose à lire ou à entendre dans la première demi-seconde.
-    premiere = [e for e in m.calques if e.debut <= 0.5 * ips and e.genre == "texte"]
+    premiere = [e for e in m.calques if e.debut <= 0.5 * ips and e.genre in ("texte", "vote")]
     voix = [g for g in m.mots if g.debut <= 0.8]
     if not premiere and not voix:
         c.append(Constat(True, "Rien à lire ni à entendre dans la première seconde : poser l'accroche dès l'image 0."))
-    if m.duree > 60:
+    if m.reglages.get("duree"):
+        mini, maxi = m.reglages["duree"]
+        if not mini <= m.duree <= maxi:
+            c.append(Constat(True, f"La vidéo dure {_heure(m.duree)} : il faut de {mini:g} à {maxi:g} s (videos/reglages.json)."))
+    elif m.duree > 60:
         c.append(Constat(False, f"La vidéo dure {m.duree:.0f} s : la règle de Plume est de 30 à 60 s."))
+    c += _votes(m)
     fixe = 0.0
     for i, s in enumerate(m.scenes):
         duree = s.images / ips
@@ -89,7 +94,8 @@ def verifier_montage(m) -> list[Constat]:
             change = sum(1 for e in m.calques if s.debut < e.debut < s.debut + s.images)
             if duree / (change + 1) > 4.5:
                 c.append(Constat(False, f"{s.id} dure {_heure(duree)} sans changement visuel : le spectateur risque de partir. Couper en deux cadrages ou ajouter un élément."))
-        fixe = fixe + duree if s.genre != "video" and s.d.get("mouvement", "fixe") == "fixe" else 0.0
+        bouge = any(a < s.debut + s.images and s.debut < b for a, b, _ in m.votes)  # la barre du vote se vide
+        fixe = fixe + duree if s.genre != "video" and s.d.get("mouvement", "fixe") == "fixe" and not bouge else 0.0
         if fixe > 3:
             c.append(Constat(False, f"{s.id} : image fixe pendant plus de 3 s. Ajouter un « mouvement »."))
             fixe = 0.0
@@ -111,6 +117,22 @@ def verifier_montage(m) -> list[Constat]:
         parle = [s for s in m.scenes if s.mots]
         if not m.groupes and parle:
             c.append(Constat(False, "La voix n'a pas de sous-titres : beaucoup de gens regardent sans le son. Ajouter « sous_titres »."))
+    return c
+
+
+def _votes(m) -> list[Constat]:
+    """Le vote final : présent, à la fin, et assez long pour lire puis choisir."""
+    c = []
+    finals = [v for v in m.votes if not v[2].get("choisi")]
+    if m.reglages.get("vote") and not finals:
+        c.append(Constat(True, "Pas de vote : chaque vidéo doit finir par un choix A ou B (videos/reglages.json). Ajouter « vote »."))
+    for debut, fin, d in finals:
+        signes = sum(len(texte_nu(d.get(x, ""))) for x in ("question", "a", "b"))
+        besoin, reste = signes / 17 + 1.5, (fin - debut) / m.ips
+        if reste < besoin:
+            c.append(Constat(True, f"« {d['id']} » reste {_heure(reste)} : il en faut {_heure(besoin)} pour lire et choisir. Allonger la scène « {d['scene']} » ou raccourcir."))
+    if finals and finals[-1][1] < m.images - 3 * m.ips:
+        c.append(Constat(False, f"Le vote s'arrête à {_heure(finals[-1][1] / m.ips)}, la vidéo à {_heure(m.duree)} : le mettre à la toute fin."))
     return c
 
 

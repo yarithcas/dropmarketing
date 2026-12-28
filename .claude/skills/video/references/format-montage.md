@@ -2,15 +2,18 @@
 
 Un épisode est décrit par un seul fichier, `videos/<épisode>/montage.json`. L'outil le vérifie, le minute et sort le MP4. Une clé mal écrite est toujours refusée, avec une suggestion.
 
+Ce que l'utilisateur veut pour toutes ses vidéos se règle une fois dans `videos/reglages.json`, un fichier privé : `{"duree": [30, 60], "vote": true}`. L'outil refuse alors une vidéo hors de cette durée, ou sans vote à la fin.
+
 ## Sommaire
 
 1. Exemple complet
 2. Montage
 3. Scènes et minutage
 4. Textes, images, sous-titres
-5. Son
-6. Variantes
-7. Commandes
+5. Vote
+6. Son
+7. Variantes
+8. Commandes
 
 ## 1. Exemple complet
 
@@ -50,6 +53,7 @@ Les chemins partent du dossier de l'épisode. Un fichier du dépôt s'écrit dep
 | `scenes` | Liste des plans, dans l'ordre |
 | `textes`, `images` | Éléments posés par-dessus |
 | `sous_titres` | `true`, ou un objet de réglages |
+| `vote` | Écran de choix A ou B, voir la partie 5 |
 | `audio` | Voix, musique, bruitages |
 | `variantes` | Versions à comparer |
 | `note` | Remarque libre, acceptée partout, jamais affichée |
@@ -119,7 +123,37 @@ Styles : `accroche` (gros, contour, lisible sur tout), `titre` (sombre, sur fond
 | `mots_par_ecran` | 3 par défaut |
 | `surlignage` | `couleur` (défaut), `boite`, `aucun` |
 
-## 5. Son
+## 5. Vote
+
+Un écran prêt à l'emploi, le même à chaque épisode : la question, deux cartes A et B, la consigne et une barre de temps qui se vide. Il se place seul dans la zone visible, et les sous-titres se taisent pendant qu'il s'affiche.
+
+```json
+"vote": {"scene": "vote", "question": "Que doit faire *Lucie* ?", "a": "Remettre le manteau", "b": "Le brûler"}
+```
+
+| Clé | Rôle |
+|---|---|
+| `scene`, `decalage`, `duree` | Quand il s'affiche. Compter 5 à 7 secondes |
+| `question` | 40 signes au plus. Le mot entre étoiles prend la couleur d'accent |
+| `a`, `b` | Les deux choix, 30 signes au plus chacun. Aussi tentants l'un que l'autre : rien ne doit montrer le bon |
+| `image_a`, `image_b` | Deux images carrées, facultatives : les cartes se mettent côte à côte, l'image en haut. On choisit d'un coup d'œil |
+| `consigne` | « Écris A ou B en commentaire » par défaut, `""` pour la retirer |
+| `apparitions` | Secondes d'arrivée de la question, de A et de B : `[0, 0.5, 0.9]`. À caler sur la voix |
+| `barre` | `false` retire la barre de temps |
+| `choisi` | `"a"` ou `"b"` : montre le résultat du vote précédent. L'autre carte s'efface |
+
+Pour rappeler le dernier vote au début et en lancer un nouveau à la fin, `vote` devient une liste, avec un `id` pour chacun :
+
+```json
+"vote": [
+  {"id": "rappel", "scene": "s1", "question": "Vous avez choisi", "choisi": "a", "a": "Remettre le manteau", "b": "Le brûler"},
+  {"id": "vote", "scene": "vote", "question": "Et maintenant ?", "a": "Fouiller les poches", "b": "Appeler le numéro"}
+]
+```
+
+L'apparence se règle dans la charte, avec les styles `vote-question`, `vote-choix` et `vote-consigne`.
+
+## 6. Son
 
 L'objet `audio` contient `voix`, `musique` et `bruitages`, tous facultatifs.
 
@@ -140,7 +174,7 @@ L'objet `audio` contient `voix`, `musique` et `bruitages`, tous facultatifs.
 
 Sons fabriqués : `whoosh`, `pop`, `clic`, `ding`, `notification`, `vibreur`, `caisse`, `montee`, `impact`, `battement`, `grondement`, `tic-tac`, `toc-toc`, `declic`, `glitch`, `pluie`, `vent`.
 
-## 6. Variantes
+## 7. Variantes
 
 Une variante ne décrit que ce qui change. Une liste se retouche par id, et `null` supprime l'élément :
 
@@ -153,7 +187,9 @@ Une variante ne décrit que ce qui change. Une liste se retouche par id, et `nul
 
 Ne changer qu'une chose par variante, sinon le test n'apprend rien.
 
-## 7. Commandes
+Pour un vote, la variante sert aussi à préparer les deux suites d'avance : `{"vote": {"rappel": {"choisi": "b"}}, "scenes": {…}}`.
+
+## 8. Commandes
 
 Toutes commencent par `python3 .claude/skills/video/studio.py`.
 

@@ -112,6 +112,18 @@ STYLES = {
         "police": "titre", "taille": 74, "couleur": "clair", "accent": "principale",
         "contour": 12, "couleur_contour": "sombre", "ombre": 0.3, "interligne": 1.18,
     },
+    "vote-question": {
+        "police": "titre", "taille": 84, "couleur": "clair", "accent": "principale",
+        "contour": 12, "couleur_contour": "sombre", "ombre": 0.35, "interligne": 1.12,
+    },
+    "vote-choix": {
+        "police": "titre", "taille": 56, "couleur": "texte", "accent": "principale",
+        "fond": "clair", "interligne": 1.16, "alignement": "gauche",
+    },
+    "vote-consigne": {
+        "police": "texte", "taille": 44, "couleur": "clair", "accent": "principale",
+        "contour": 8, "couleur_contour": "sombre", "interligne": 1.25,
+    },
 }
 
 NOMBRE = (int, float)
@@ -121,8 +133,13 @@ SCHEMAS = {
     "montage": {
         "titre": str, "format": tuple(FORMATS), "ips": NOMBRE, "charte": str,
         "scenes": list, "textes": list, "images": list, "sous_titres": (dict, bool),
-        "audio": dict, "variantes": dict, "note": str,
+        "audio": dict, "vote": (dict, list), "variantes": dict, "note": str,
     },
+    "vote": {
+        "id": str, "scene": str, "decalage": NOMBRE, "duree": NOMBRE, "question": str, "a": str, "b": str,
+        "image_a": str, "image_b": str, "consigne": str, "apparitions": list, "barre": bool, "choisi": ("a", "b"), "note": str,
+    },
+    "reglages": {"duree": list, "vote": bool, "note": str},
     "scene": {
         "id": str, "source": str, "paroles": str, "voix": str, "avant": NOMBRE, "apres": NOMBRE,
         "duree": NOMBRE, "debut": NOMBRE,
@@ -233,6 +250,19 @@ def fusionner(base: dict, ajout: dict, ou: str = "variante") -> dict:
         else:
             resultat[cle] = copy.deepcopy(valeur)
     return resultat
+
+
+def lire_reglages(videos: Path) -> dict:
+    """Ce que l'utilisateur veut pour toutes ses vidéos (videos/reglages.json, privé) : durée permise, vote à la fin."""
+    fichier = Path(videos) / "reglages.json"
+    if not fichier.is_file():
+        return {}
+    d = lire_json(fichier)
+    verifier_cles(d, "reglages", fichier.name)
+    duree = d.get("duree")
+    if duree is not None and not (len(duree) == 2 and all(isinstance(v, NOMBRE) for v in duree) and 0 < duree[0] <= duree[1]):
+        raise ErreurStudio(f"{fichier.name} : « duree » s'écrit [minimum, maximum], en secondes.")
+    return d
 
 
 def trouver_projet(argument: str) -> Path:

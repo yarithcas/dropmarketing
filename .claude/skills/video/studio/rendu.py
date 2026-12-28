@@ -14,9 +14,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
+from . import vote
 from .commun import (
     EXT_IMAGES, EXT_VIDEOS, FORMATS, ICONES, MARGES, ErreurStudio, charger_charte, couleur, executer,
-    fusionner, lire_json, sonder, trouver_projet, verifier_cles,
+    fusionner, lire_json, lire_reglages, sonder, trouver_projet, verifier_cles,
 )
 from .paroles import MotDit, aligner, duree_estimee, grouper, lire_mots, minuter_voix, mots_de, repartir
 from .texte import Sprite, Style, dessiner, dessiner_logo
@@ -153,6 +154,7 @@ class Calque:
     style: Style | None = None
     largeur: float = 0.0
     caracteres: int = 0
+    jauge: tuple | None = None       # couleur d'une barre de temps qui se vide
 
     @property
     def boite(self) -> tuple[float, float, float, float]:
@@ -187,13 +189,15 @@ class Montage:
         self.k = self.l / l                               # réduction du brouillon
         self.u = min(self.l, self.h) / 1080
         self.charte = charger_charte(d.get("charte"), self.dossier)
+        self.reglages = lire_reglages(self.dossier.parent)
         self.avertissements: list[str] = []
         self._scenes()
         self._minuter()
         self.duree = self.images / self.ips
         for s in self.scenes:
             self._cadrer(s)
-        self.calques = self._calques()
+        self.votes: list[tuple[int, int, dict]] = []
+        self.calques = self._calques() + self._voter()
         self.mots = self._mots()
         self._preparer_sous_titres()
 
@@ -588,6 +592,18 @@ class Montage:
 
         return [poser(ident) for ident in noms]
 
+    def _voter(self) -> list[Calque]:
+        """Les écrans de vote. Leur texte est à l'image : les sous-titres se taisent pendant ce temps."""
+        faits = []
+        for d in vote.blocs(self.d.get("vote")):
+            def creer(ident, genre, retouches, debut, fin, x, y, sprite, style):
+                jauge = style.accent if genre == "temps" else None
+                return Calque(ident, retouches, "vote", debut, fin, x, y, sprite, style, jauge=jauge)
+            calques = vote.poser(self, d, creer)
+            self.votes.append((min(c.debut for c in calques), max(c.fin for c in calques), d))
+            faits += calques
+        return faits
+
     def largeur_utile(self, y: float) -> float:
         """Largeur centrée qui ne passe ni sous les boutons de l'application, ni dans les marges."""
         _, droite, _, gauche = MARGES[self.format]
@@ -694,6 +710,9 @@ class Montage:
         if c.d.get("sortie") == "fondu" and reste < 0.25:
             alpha *= reste / 0.25
         self._coller(cadre, sprite, c.x + dx, c.y + dy, zoom, alpha)
+        if c.jauge:
+            part = (c.fin - 1 - n) / max(1, c.fin - 1 - c.debut)
+            self._coller(cadre, vote.remplissage(sprite.l, sprite.h, part, c.jauge), c.x, c.y, 1.0, alpha)
 
     @staticmethod
     def _coller(cadre: Image.Image, s: Sprite, cx: float, cy: float, zoom: float = 1.0, alpha: float = 1.0) -> None:
@@ -745,6 +764,8 @@ class Montage:
             if i + 1 < len(groupes) and groupes[i + 1][0].debut < fin + 0.3:
                 fin = groupes[i + 1][0].debut
             a, b = round(g[0].debut * self.ips), min(self.images, round(fin * self.ips))
+            for debut_vote, fin_vote, _ in self.votes:
+                b = a if debut_vote <= a < fin_vote else min(b, debut_vote) if a < debut_vote else b
             if b > a:
                 self.groupes.append((a, b, g))
 

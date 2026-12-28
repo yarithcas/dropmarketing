@@ -1,4 +1,6 @@
 """Tests du studio : python3 -m unittest discover -s .claude/skills/video/tests"""
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -233,6 +235,83 @@ class Controle(Atelier):
         self.assertIn("première seconde", self.messages(m))
 
 
+class Vote(Atelier):
+    SCENES = [{"id": "s1", "source": "medias/uni.png", "duree": 3}, {"id": "vote", "fond": "sombre", "duree": 6}]
+    VOTE = {"scene": "vote", "question": "Que doit faire *Lucie* ?", "a": "Remettre le manteau", "b": "L'enfermer dans l'armoire et partir"}
+
+    def reglages(self, d):
+        fichier = self.dossier.parent / "reglages.json"
+        fichier.write_text(json.dumps(d), encoding="utf-8")
+        self.addCleanup(fichier.unlink, True)
+
+    def test_visible_et_sans_chevauchement_dans_tous_les_formats(self):
+        for f in commun.FORMATS:
+            m = self.montage({"scenes": self.SCENES, "vote": self.VOTE}, format=f)
+            self.assertEqual([c.id for c in m.calques], ["vote : question", "vote : A", "vote : B", "vote : consigne", "vote : temps"])
+            self.assertEqual(self.messages(m).replace("Rien à lire ni à entendre dans la première seconde : poser l'accroche dès l'image 0.", ""), "", f)
+            a, b = m.calques[1:3]
+            self.assertEqual((a.sprite.l, a.sprite.h), (b.sprite.l, b.sprite.h), "aucune carte ne doit attirer plus que l'autre")
+            illustre = self.montage({"scenes": self.SCENES, "vote": {**self.VOTE, "image_a": "medias/uni.png", "image_b": "medias/rampe.png"}}, format=f)
+            self.assertNotRegex(self.messages(illustre), "vote", f)
+            a, b = illustre.calques[1:3]
+            self.assertEqual((a.y, a.sprite.l, a.sprite.h), (b.y, b.sprite.l, b.sprite.h))
+            self.assertLess(a.x, b.x)
+
+    def test_le_temps_se_vide_et_le_choix_se_voit(self):
+        m = self.montage({"scenes": self.SCENES, "vote": self.VOTE})
+        barre = m.calques[-1]
+        x, y = round(barre.x + barre.sprite.l * 0.3), round(barre.y)
+        plein, vide = m.image(barre.debut + 12).getpixel((x, y)), m.image(m.images - 2).getpixel((x, y))
+        accent = commun.couleur("principale", m.charte)
+        self.assertLess(max(abs(i - j) for i, j in zip(plein, accent)), 25)
+        self.assertGreater(max(abs(i - j) for i, j in zip(vide, accent)), 60)
+        m = self.montage({"scenes": self.SCENES, "vote": {**self.VOTE, "choisi": "b"}})
+        a, b = m.calques[1:3]
+        coin = [m.image(m.images - 2).getpixel((round(c.x + c.sprite.l * 0.47), round(c.y))) for c in (a, b)]
+        self.assertLess(max(abs(i - j) for i, j in zip(coin[1], accent)), 25)
+        self.assertLess(sum(coin[0]), 400)
+
+    def test_rappel_puis_vote_et_variante(self):
+        rappel = {"id": "rappel", "scene": "s1", "choisi": "a", "question": "Vous avez choisi", "a": "Fuir", "b": "Rester"}
+        d = {"scenes": self.SCENES, "vote": [rappel, {"id": "final", **self.VOTE}], "variantes": {"B": {"vote": {"rappel": {"choisi": "b"}}}}}
+        m = self.montage(d)
+        self.assertEqual([v[2].get("choisi") for v in m.votes], ["a", None])
+        self.assertEqual(self.messages(m), "", "le rappel du vote suffit comme première image")
+        self.assertEqual([v[2].get("choisi") for v in self.montage(d, variante="B").votes], ["b", None])
+
+    def test_les_sous_titres_laissent_la_place(self):
+        scenes = [{"id": "s1", "duree": 3, "fond": "sombre", "paroles": "Il a reçu une photo."}, {"id": "vote", "duree": 6, "fond": "sombre", "paroles": "Tu ouvres, ou tu cours ?"}]
+        m = self.montage({"scenes": scenes, "vote": self.VOTE, "sous_titres": True})
+        self.assertTrue(m.groupes)
+        self.assertLessEqual(max(b for _, b, _ in m.groupes), m.votes[0][0])
+        self.assertIn("cours", paroles.en_srt(m.mots))
+        self.assertEqual(self.messages(m), "")
+
+    def test_erreurs_claires(self):
+        for vote, attendu in (({"scene": "vote", "a": "Fuir"}, "« b » manque"), ({**self.VOTE, "scene": "s9"}, "s9"),
+                              ({**self.VOTE, "apparitions": [0, 1]}, "trois nombres"), ({**self.VOTE, "a": "Un choix " * 25}, "trop de texte"),
+                              ({**self.VOTE, "image_a": "medias/uni.png"}, "aux deux choix")):
+            with self.assertRaisesRegex(ErreurStudio, attendu):
+                self.montage({"scenes": self.SCENES, "vote": vote})
+        courte = [self.SCENES[0], {**self.SCENES[1], "duree": 1.2}]
+        with self.assertRaisesRegex(ErreurStudio, "trop courte"):
+            self.montage({"scenes": courte, "vote": self.VOTE})
+        m = self.montage({"scenes": [self.SCENES[0], {**self.SCENES[1], "duree": 3}], "vote": self.VOTE})
+        self.assertIn("pour lire et choisir", self.messages(m))
+
+    def test_reglages_de_l_utilisateur(self):
+        self.reglages({"duree": [60, 70], "vote": True})
+        m = self.montage({"scenes": self.SCENES})
+        self.assertIn("il faut de 60 à 70 s", self.messages(m))
+        self.assertIn("Pas de vote", self.messages(m))
+        longues = [{"id": f"p{i}", "source": "medias/uni.png", "duree": 4, "mouvement": "zoom-avant"} for i in range(15)] + [self.SCENES[1]]
+        m = self.montage({"scenes": longues, "vote": self.VOTE})
+        self.assertNotIn("reglages.json", self.messages(m) + self.messages(m, grave=False))
+        self.reglages({"duree": [70, 60]})
+        with self.assertRaisesRegex(ErreurStudio, "minimum, maximum"):
+            self.montage({"scenes": self.SCENES})
+
+
 class Depart(Atelier):
     def test_le_montage_de_depart_passe_le_controle(self):
         import importlib.util  # studio.py porte le même nom que le dossier studio/ : on le charge par son chemin
@@ -240,6 +319,13 @@ class Depart(Atelier):
         commande = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(commande)
         self.assertEqual(self.messages(self.montage(commande.MODELE)), "")
+        commande.VIDEOS = self.dossier.parent
+        (self.dossier.parent / "reglages.json").write_text('{"vote": true}', encoding="utf-8")
+        self.addCleanup((self.dossier.parent / "reglages.json").unlink)
+        with contextlib.redirect_stdout(io.StringIO()):
+            commande.nouveau(type("a", (), {"nom": "Épisode à vote"}))
+        modele = json.loads((self.dossier.parent / "episode-a-vote/montage.json").read_text(encoding="utf-8"))
+        self.assertEqual(self.messages(self.montage(modele)), "")
 
     def test_sous_titre_sur_deux_lignes_reste_visible(self):
         m = self.montage({"scenes": [{"source": "medias/uni.png", "paroles": "Extraordinairement silencieusement disparaissait"}],

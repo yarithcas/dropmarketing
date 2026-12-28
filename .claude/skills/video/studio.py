@@ -59,7 +59,11 @@ def nouveau(a) -> int:
         raise ErreurStudio(f"{relatif(dossier)} existe déjà.")
     for d in DOSSIERS:
         (dossier / d).mkdir(parents=True)
-    (dossier / "montage.json").write_text(json.dumps({**MODELE, "titre": a.nom}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    modele = {**MODELE, "titre": a.nom}
+    if commun.lire_reglages(VIDEOS).get("vote"):
+        modele["scenes"] = [*MODELE["scenes"], {"id": "vote", "duree": 6, "fond": "sombre"}]
+        modele["vote"] = {"scene": "vote", "question": "La question, *ici* ?", "a": "Le premier choix", "b": "Le second choix"}
+    (dossier / "montage.json").write_text(json.dumps(modele, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Créé : {relatif(dossier)} (medias/, audio/, rushes/, rendus/, montage.json)")
     return 0
 
@@ -410,7 +414,7 @@ def main() -> int:
     commande("travail", travail, "prépare un travail terminé pour la page du bureau", (["fichier"], {"help": "par exemple videos/ep1/1-script.md"}),
              (["--titre"], {"required": True}), (["--resume"], {"required": True, "help": "une ou deux phrases"}),
              (["--version"], {"type": int, "help": "version du document, s'il existe déjà au bureau"}),
-             (["--video"], {"help": "opaque_id de la copie légère"}), (["--affiche"], {"help": "opaque_id de la couverture"}))
+             (["--video"], {"help": "opaque_id de la copie légère"}), (["--affiche"], {"help": "opaque_id de la couverture, ou d'une image à montrer seule"}))
     commande("dire", dire, "écrit un message d'un agent à un autre dans le carnet de l'épisode", (["episode"], {}),
              (["de"], {"help": "qui parle"}), (["a"], {"help": "à qui : un agent, « tous » ou « vous » (l'actionnaire)"}),
              (["genre"], {"help": "idee, correction, question, reponse, vote ou verdict"}), (["texte"], {"help": "une ou deux phrases"}))

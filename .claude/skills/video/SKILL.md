@@ -47,7 +47,7 @@ Vigie passe une fois par semaine. Atlas passe au démarrage, puis toutes les 2 s
 
 ## Un épisode, du début à la fin
 
-1. **Prépare.** Lis `videos/memo.md`. Choisis un nom court, puis `python3 .claude/skills/video/studio.py nouveau <épisode>`. Une demande floue mérite une question, pas cinq.
+1. **Prépare.** Lis `videos/memo.md` et, au bureau, `bureau/cap` et les décisions `validee` : l'utilisateur a pu y répondre depuis la dernière fois. Choisis un nom court, puis `python3 .claude/skills/video/studio.py nouveau <épisode>`. Une demande floue mérite une question, pas cinq.
 2. **Plume** écrit `1-script.md`. S'il rend des questions, pose-les avec AskUserQuestion et relance-le. Montre l'accroche retenue et l'histoire en une phrase. Continue sans attendre, sauf si l'utilisateur veut valider le script.
 3. **Iris et Écho en même temps** : deux appels dans le même message. Dis à Iris comment fabriquer les plans : dessinés sans crédits, ou générés si l'utilisateur l'a accepté.
 4. **Cut** monte, contrôle, rend le MP4 et `4-montage.md`.
@@ -110,7 +110,7 @@ Les décisions d'Atlas s'appliquent tout de suite. Celles-ci attendent toujours 
 
 L'utilisateur autorise l'équipe à se servir de Chrome, pour CapCut ou pour autre chose. Les gestes permis et interdits sont dans [references/navigateur.md](references/navigateur.md).
 
-Une préférence donnée une fois (voix, style, outil) se note dans `videos/memo.md`. Ne la redemande pas.
+Une préférence donnée une fois (voix, style, outil) se note dans `videos/memo.md`. Ne la redemande pas. Une durée ou un vote voulus dans toutes les vidéos s'écrivent aussi dans `videos/reglages.json` (`{"duree": [30, 60], "vote": true}`) : l'outil refuse alors une vidéo qui n'y répond pas.
 
 Jamais, même si on le demande : un faux témoignage ou un faux avis, la voix ou le visage d'une personne réelle sans son accord, un chiffre inventé, des vues ou des abonnés achetés, une vidéo faite par IA publiée sans étiquette, un mot de passe tapé ou noté.
 

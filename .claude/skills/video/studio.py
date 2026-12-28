@@ -299,21 +299,27 @@ def analyser(a) -> int:
     return 0
 
 
+def texte_ou_fichier(x: str | None) -> str | None:
+    """Le texte lui-même, ou celui d'un fichier. Un texte long n'est jamais pris pour un nom de fichier."""
+    try:
+        return Path(x).read_text(encoding="utf-8") if x and Path(x).is_file() else x
+    except OSError:
+        return x
+
+
 def transcrire(a) -> int:
     from studio import analyse
-    texte = a.texte
-    if texte and Path(texte).is_file():
-        texte = Path(texte).read_text(encoding="utf-8")
-    sortie, mots = analyse.transcrire(Path(a.fichier), texte, a.modele)
+    sortie, mots, doutes = analyse.transcrire(Path(a.fichier), texte_ou_fichier(a.texte), a.modele)
     print(" ".join(m.mot for m in mots))
+    if doutes:
+        print("À réécouter, entendu autrement que le script : " + ", ".join(f"« {m.mot} » à {m.debut:.1f} s" for m in doutes))
     print(f"{len(mots)} mots, de {mots[0].debut:.2f} à {mots[-1].fin:.2f} s : {relatif(sortie)}")
     return 0
 
 
 def parler(a) -> int:
     from studio import voix
-    texte = Path(a.texte).read_text(encoding="utf-8") if len(a.texte) < 200 and Path(a.texte).is_file() else a.texte
-    sortie, mots = voix.parler(texte, Path(a.sortie), a.vitesse)
+    _, mots = voix.parler(texte_ou_fichier(a.texte), Path(a.sortie), a.vitesse)
     print(f"{relatif(Path(a.sortie))} : {mots[-1].fin:.1f} s, {len(mots)} mots minutés. Voix gratuite, à faire écouter à l'utilisateur.")
     return 0
 
@@ -323,7 +329,7 @@ def coupes(a) -> int:
     fichier = Path(a.fichier)
     mots = paroles.lire_mots(fichier)
     if mots is None:
-        _, mots = analyse.transcrire(fichier)
+        mots = analyse.transcrire(fichier)[1]
     liste = analyse.coupes(fichier, mots, a.pause)
     for c in liste:
         c["source"] = f"{fichier.parent.name}/{fichier.name}"

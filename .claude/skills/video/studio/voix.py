@@ -69,7 +69,7 @@ def parler(texte: str, sortie: Path, vitesse: float = 1.0) -> tuple[Path, list[M
     sortie.parent.mkdir(parents=True, exist_ok=True)
     executer(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", HZ, "-ac", 1, "-i", "-", "-ar", 48000, sortie], entree=son)
     try:
-        return analyse.transcrire(sortie, texte)
+        return analyse.transcrire(sortie, texte)[:2]
     except ErreurStudio:
         mots = repartir(texte, 0.0, len(son) / 4 / HZ)
         return ecrire_mots(sortie, mots), mots

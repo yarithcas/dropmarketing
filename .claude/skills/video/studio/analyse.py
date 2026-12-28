@@ -7,8 +7,10 @@ import re
 import statistics
 from pathlib import Path
 
+import numpy as np
+
 from .commun import VIDEOS, ErreurStudio, environnement, executer, sonder
-from .paroles import MotDit, aligner, ecrire_mots, mots_de
+from .paroles import MotDit, aligner, ecrire_mots, mal_entendus, mots_de, plus_grand_trou
 
 HESITATIONS = {"euh", "heu", "hum", "hmm", "bah", "ben"}
 
@@ -32,28 +34,66 @@ _TRANSCRIPTION = r"""
 import json, sys
 import numpy as np
 from faster_whisper import WhisperModel
-modele, indice = sys.argv[1:3]
+modele, passages = sys.argv[1], json.loads(sys.argv[2])
 son = np.frombuffer(sys.stdin.buffer.read(), np.float32)
 m = WhisperModel(modele, device="cpu", compute_type="int8")
-segments, _ = m.transcribe(son, language="fr", word_timestamps=True, vad_filter=True,
-                           initial_prompt=indice or None, condition_on_previous_text=False)
-print(json.dumps([{"mot": w.word.strip(), "debut": w.start, "fin": w.end} for s in segments for w in s.words]))
+mots = []
+for debut, fin in passages or [(0, len(son) / 16000)]:
+    segments, _ = m.transcribe(son[int(debut * 16000):int(fin * 16000)], language="fr", word_timestamps=True,
+                               vad_filter=not passages, condition_on_previous_text=False)
+    mots += [{"mot": w.word.strip(), "debut": debut + w.start, "fin": debut + w.end} for s in segments for w in s.words]
+print(json.dumps(mots))
 """
 
 
-def transcrire(fichier: Path, texte: str | None = None, modele: str = "small") -> tuple[Path, list[MotDit]]:
-    """Écrit « <fichier>.mots.json ». Avec le texte du script, garde son orthographe exacte."""
+def recaler(mots: list[MotDit], son: np.ndarray, marge: float = 0.03) -> list[MotDit]:
+    """La transcription étire un mot dans le silence voisin : on le ramène sur le son.
+
+    Le silence se mesure par rapport à la voix. Un souffle de bande ou de pièce n'est donc pas une parole.
+    """
+    pas = 160  # 10 ms à 16 kHz
+    n = len(son) // pas
+    niveau = 10 * np.log10((son[:n * pas].reshape(n, pas) ** 2).mean(1) + 1e-12)
+    bords = np.diff(np.concatenate([[False], niveau < np.percentile(niveau, 95) - 20, [False]]).astype(int))
+    creux = [(a / 100, b / 100) for a, b in zip(np.flatnonzero(bords == 1), np.flatnonzero(bords == -1)) if b - a >= 12]
+    sortie = []
+    for m in mots:
+        debut, fin = m.debut, m.fin
+        for a, b in creux:
+            if a - 0.15 <= debut < b < fin:
+                debut = b - marge
+            if debut < a < fin <= b + 0.15:
+                fin = a + marge
+        sortie.append(MotDit(m.mot, float(debut), float(max(fin, debut + 0.04))))
+    return sortie
+
+
+def transcrire(fichier: Path, texte: str | None = None, modele: str = "small") -> tuple[Path, list[MotDit], list[MotDit]]:
+    """Écrit « <fichier>.mots.json » et rend les mots, puis ceux du script qui n'ont pas été reconnus.
+
+    Avec le texte du script, garde son orthographe exacte. L'écoute se fait à l'aveugle, sans montrer
+    le script : un mot mal prononcé se voit, et le minutage est plus juste.
+    """
     if not sonder(fichier)["audio"]:
         raise ErreurStudio(f"{fichier.name} n'a pas de son à transcrire.")
     python = environnement("venv", "faster_whisper", "faster-whisper", "la transcription")
-    son = executer(["ffmpeg", "-v", "error", "-i", fichier, "-map", "0:a:0", "-ac", 1, "-ar", 16000, "-f", "f32le", "-"]).stdout
-    p = executer([python, "-c", _TRANSCRIPTION, modele, (texte or "")[:600]], entree=son)
-    mots = [MotDit(m["mot"], m["debut"], m["fin"]) for m in json.loads(p.stdout.decode().strip().splitlines()[-1]) if m["mot"]]
+    brut = executer(["ffmpeg", "-v", "error", "-i", fichier, "-map", "0:a:0", "-ac", 1, "-ar", 16000, "-f", "f32le", "-"]).stdout
+
+    def ecouter(passages: list) -> list[MotDit]:
+        p = executer([python, "-c", _TRANSCRIPTION, modele, json.dumps(passages)], entree=brut)
+        return [MotDit(m["mot"], m["debut"], m["fin"]) for m in json.loads(p.stdout.decode().strip().splitlines()[-1]) if m["mot"]]
+
+    mots = ecouter([])
+    if texte and plus_grand_trou(mots_de(texte), mots) >= 12:  # le filtre des silences jette aussi les chuchotements
+        fins, debuts = [0.0] + [m.fin for m in mots], [m.debut for m in mots] + [len(brut) / 4 / 16000]
+        mots = sorted(mots + ecouter([(a, b) for a, b in zip(fins, debuts) if b - a >= 1]), key=lambda m: m.debut)
     if not mots:
         raise ErreurStudio(f"Aucune parole reconnue dans {fichier.name}.")
+    doutes = mal_entendus(mots_de(texte), mots) if texte else []
     if texte:
         mots = aligner(mots_de(texte), mots, fichier.name)
-    return ecrire_mots(fichier, mots), mots
+    mots = recaler(mots, np.frombuffer(brut, np.float32))
+    return ecrire_mots(fichier, mots), mots, [mots[i] for i in doutes]
 
 
 def coupes(fichier: Path, mots: list[MotDit], pause: float = 0.45, marge: float = 0.08) -> list[dict]:

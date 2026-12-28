@@ -104,6 +104,32 @@ def repartir(texte: str, debut: float, fin: float) -> list[MotDit]:
     return sortie
 
 
+def _retrouvees(voulus: list[str], entendus: list[MotDit]) -> str:
+    """Une marque par lettre du script : « o » si la transcription l'a entendue, « . » sinon."""
+    voulu, entendu = ("".join(normaliser(m) for m in mots) for mots in (voulus, [m.mot for m in entendus]))
+    marques = ["."] * len(voulu)
+    for b in difflib.SequenceMatcher(None, voulu, entendu, autojunk=False).get_matching_blocks():
+        if b.size > 1:
+            marques[b.a:b.a + b.size] = "o" * b.size
+    return "".join(marques)
+
+
+def plus_grand_trou(voulus: list[str], entendus: list[MotDit]) -> int:
+    """La plus longue suite de lettres du script que la transcription n'a pas entendue."""
+    return max(map(len, _retrouvees(voulus, entendus).split("o")))
+
+
+def mal_entendus(voulus: list[str], entendus: list[MotDit]) -> list[int]:
+    """Les mots du script que la transcription n'a pas reconnus : souvent, des mots mal prononcés."""
+    marques, sortie, i = _retrouvees(voulus, entendus), [], 0
+    for rang, mot in enumerate(voulus):
+        n = len(normaliser(mot))
+        if n and marques[i:i + n].count(".") > n / 2:
+            sortie.append(rang)
+        i += n
+    return sortie
+
+
 def aligner(voulus: list[str], entendus: list[MotDit], ou: str = "la voix") -> list[MotDit]:
     """Garde l'orthographe du script et prend le minutage de l'enregistrement.
 

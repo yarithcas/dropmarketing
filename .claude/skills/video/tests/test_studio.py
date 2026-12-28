@@ -378,6 +378,8 @@ class Depart(Atelier):
         spec = importlib.util.spec_from_file_location("commande", RACINE_SKILL / "studio.py")
         commande = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(commande)
+        texte = "Une phrase. " * 60
+        self.assertEqual(commande.texte_ou_fichier(texte), texte, "un texte long n'est pas un nom de fichier")
         self.assertEqual(self.messages(self.montage(commande.MODELE)), "")
         commande.VIDEOS = self.dossier.parent
         (self.dossier.parent / "reglages.json").write_text('{"vote": true}', encoding="utf-8")
@@ -441,6 +443,27 @@ class Son(Atelier):
 
 
 class Rushes(Atelier):
+    def test_un_mot_etire_dans_un_silence_revient_sur_le_son(self):
+        rng = np.random.default_rng(1)
+        son = rng.normal(0, .004, 48000).astype(np.float32)            # 3 s de souffle de bande
+        for debut, fin in ((.5, 1.0), (2.0, 2.6)):
+            son[int(debut * 16000):int(fin * 16000)] += rng.normal(0, .2, int(round((fin - debut) * 16000)))
+        a, b = analyse.recaler([MotDit("Raccroche.", .45, 1.6), MotDit("Quoi ?", 1.1, 2.6)], son)
+        self.assertAlmostEqual(a.debut, .5, delta=.05)
+        self.assertAlmostEqual(a.fin, 1.0, delta=.05)
+        self.assertAlmostEqual(b.debut, 2.0, delta=.05)
+        self.assertAlmostEqual(b.fin, 2.6, delta=.05)
+
+    def test_une_phrase_chuchotee_oubliee_se_remarque(self):
+        voulus = "Trente ans après, je rebranche son répondeur. Lucie, c'est maman.".split()
+        entendus = [MotDit(m, i, i + .5) for i, m in enumerate("30 ans après je rebranche son répondeur".split())]
+        self.assertGreaterEqual(paroles.plus_grand_trou(voulus, entendus), 12, "la dernière phrase manque")
+        entendus += [MotDit(m, 9 + i, 9.5 + i) for i, m in enumerate("Lucie c'est Maman".split())]
+        self.assertLess(paroles.plus_grand_trou(voulus, entendus), 12, "un nombre en chiffres n'est pas un oubli")
+        voulus = "Non. Pas le téléphone.".split()
+        entendus = [MotDit(m, i, i + .5) for i, m in enumerate("Non par téléphone".split())]
+        self.assertEqual([voulus[i] for i in paroles.mal_entendus(voulus, entendus)], ["le"])
+
     def test_coupes_retirent_silences_et_hesitations(self):
         mots = [MotDit("Bonjour", .5, .9), MotDit("euh", 1.0, 1.4), MotDit("Voici", 2.4, 2.7), MotDit("la", 2.7, 2.8), MotDit("suite", 2.8, 3.2)]
         c = analyse.coupes(self.voix, mots)

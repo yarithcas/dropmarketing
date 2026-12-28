@@ -201,7 +201,7 @@ Toutes commencent par `python3 .claude/skills/video/studio.py`.
 | `verifier <épisode>` | Minutage et contrôle, sans rendu |
 | `apercu <épisode>` | Planche de toutes les scènes. `--a 3.2` : une image. `--zones` : ce que l'application cache |
 | `rendre <épisode>` | MP4 final, sous-titres `.srt`, planche, contrôle, copie légère et couverture pour le bureau. `--brouillon`, `--variante B`, `--toutes`, `--format 1:1` |
-| `transcrire <voix> --texte "…"` | Minute chaque mot, gratuitement, sur la machine |
+| `transcrire <voix> --texte "…"` | Minute chaque mot, gratuitement, sur la machine, et signale ceux qui sonnent autrement que le script |
 | `parler "…" --sortie <fichier>` | Une voix française gratuite, fabriquée sur la machine et déjà minutée. Moins naturelle qu'une vraie : pour minuter un épisode avant de payer, ou quand le quota est épuisé |
 | `analyser <vidéo>` | Plans, silences et planche d'un rush |
 | `coupes <vidéo>` | Retire silences et hésitations, sort des scènes prêtes à coller |

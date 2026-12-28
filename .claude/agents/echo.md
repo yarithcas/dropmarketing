@@ -74,7 +74,7 @@ La liste donne les sons disponibles et leur usage. Cut les pose directement par 
 python3 .claude/skills/video/studio.py transcrire videos/<épisode>/audio/voix.mp3 --texte "le texte exact"
 ```
 
-Relis la transcription : un mot mal reconnu est souvent un mot mal prononcé.
+L'outil écoute sans connaître le texte, chuchotements compris, puis signale les mots « entendus autrement que le script ». C'est souvent un mot mal prononcé, parfois un simple nombre écrit en chiffres.
 
 **Une voix gratuite** existe aussi, sans compte ni quota :
 

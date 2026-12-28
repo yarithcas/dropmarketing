@@ -16,7 +16,7 @@ sys.path.insert(0, str(RACINE_SKILL))
 import numpy as np
 from PIL import Image
 
-from studio import analyse, audio, commun, controle, paroles, sons
+from studio import analyse, audio, commun, controle, paroles, sons, voix
 from studio.commun import ErreurStudio
 from studio.paroles import MotDit
 from studio.rendu import Montage, encoder
@@ -169,6 +169,19 @@ class Minutage(Atelier):
         self.assertIn("Le problème ?", textes)
         for t in textes[:-1]:
             self.assertFalse(t.lower().endswith((" de", " la", " une", " le")), t)
+
+
+class VoixGratuite(unittest.TestCase):
+    def test_refuse_un_texte_vide_et_un_modele_abime(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t, "modele.bin")
+            self.assertFalse(voix.intact(f, "0" * 64), "fichier absent")
+            f.write_bytes(b"abc")
+            self.assertTrue(voix.intact(f, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"))
+            self.assertFalse(voix.intact(f, "0" * 64), "fichier changé en route")
+            for texte, vitesse in (("  ", 1), ("Bonjour.", 3)):
+                with self.assertRaises(ErreurStudio):
+                    voix.parler(texte, Path(t, "x.wav"), vitesse)
 
 
 class SousTitres(Atelier):
@@ -373,6 +386,12 @@ class Depart(Atelier):
             commande.nouveau(type("a", (), {"nom": "Épisode à vote"}))
         modele = json.loads((self.dossier.parent / "episode-a-vote/montage.json").read_text(encoding="utf-8"))
         self.assertEqual(self.messages(self.montage(modele)), "")
+
+    def test_le_diagnostic_repond(self):
+        r = subprocess.run([sys.executable, str(RACINE_SKILL / "studio.py"), "diagnostic"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for outil in ("ffmpeg", "transcription", "voix gratuite"):
+            self.assertIn(outil, r.stdout)
 
     def test_sous_titre_sur_deux_lignes_reste_visible(self):
         m = self.montage({"scenes": [{"source": "medias/uni.png", "paroles": "Extraordinairement silencieusement disparaissait"}],

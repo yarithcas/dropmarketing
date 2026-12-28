@@ -74,7 +74,19 @@ La liste donne les sons disponibles et leur usage. Cut les pose directement par 
 python3 .claude/skills/video/studio.py transcrire videos/<épisode>/audio/voix.mp3 --texte "le texte exact"
 ```
 
-Relis la transcription : un mot mal reconnu est souvent un mot mal prononcé. Si aucun service vocal n'est connecté, l'utilisateur peut enregistrer sa propre voix au téléphone, dans une pièce calme, la bouche à 20 cm. Explique-lui comment.
+Relis la transcription : un mot mal reconnu est souvent un mot mal prononcé.
+
+**Une voix gratuite** existe aussi, sans compte ni quota :
+
+```bash
+python3 .claude/skills/video/studio.py parler "Le texte exact." --sortie videos/<épisode>/audio/essai.wav --vitesse 0.95
+```
+
+Elle sert à minuter un épisode avant de payer la vraie voix, ou à continuer quand le quota est épuisé. Elle est claire, mais moins vivante, et il n'y en a qu'une : une femme. Ne remplace jamais la voix d'une série sans que l'utilisateur ait écouté les deux. Licence : modèle Kokoro, Apache 2.0, corpus SIWIS, CC BY 4.0.
+
+**Compte avant une série.** Multiplie les caractères d'un épisode par le nombre prévu, compare au quota, et dis le résultat. Une réplique déjà enregistrée ressert gratuitement d'un épisode à l'autre.
+
+Si aucun service vocal n'est connecté, l'utilisateur peut enregistrer sa propre voix au téléphone, dans une pièce calme, la bouche à 20 cm. Explique-lui comment.
 
 Tu ne peux pas écouter. Tu mesures : durée, débit, silences, transcription. Dis-le, et désigne le passage que l'utilisateur doit écouter en premier.
 

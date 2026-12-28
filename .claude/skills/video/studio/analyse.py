@@ -5,14 +5,11 @@ import csv
 import json
 import re
 import statistics
-import subprocess
-import sys
 from pathlib import Path
 
-from .commun import VIDEOS, ErreurStudio, executer, sonder
+from .commun import VIDEOS, ErreurStudio, environnement, executer, sonder
 from .paroles import MotDit, aligner, ecrire_mots, mots_de
 
-VENV = Path.home() / ".cache/studio-video/venv"
 HESITATIONS = {"euh", "heu", "hum", "hmm", "bah", "ben"}
 
 
@@ -44,23 +41,11 @@ print(json.dumps([{"mot": w.word.strip(), "debut": w.start, "fin": w.end} for s 
 """
 
 
-def _python_transcription() -> Path:
-    """Environnement isolé, créé au premier besoin : rien n'est installé dans le projet."""
-    python = VENV / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    if python.is_file() and subprocess.run([str(python), "-c", "import faster_whisper"], capture_output=True).returncode == 0:
-        return python
-    print("Première transcription : installation de l'outil (une seule fois, environ 1 minute)…", file=sys.stderr, flush=True)
-    VENV.parent.mkdir(parents=True, exist_ok=True)
-    executer([sys.executable, "-m", "venv", VENV])
-    executer([python, "-m", "pip", "install", "-q", "--disable-pip-version-check", "faster-whisper"])
-    return python
-
-
 def transcrire(fichier: Path, texte: str | None = None, modele: str = "small") -> tuple[Path, list[MotDit]]:
     """Écrit « <fichier>.mots.json ». Avec le texte du script, garde son orthographe exacte."""
     if not sonder(fichier)["audio"]:
         raise ErreurStudio(f"{fichier.name} n'a pas de son à transcrire.")
-    python = _python_transcription()
+    python = environnement("venv", "faster_whisper", "faster-whisper", "la transcription")
     son = executer(["ffmpeg", "-v", "error", "-i", fichier, "-map", "0:a:0", "-ac", 1, "-ar", 16000, "-f", "f32le", "-"]).stdout
     p = executer([python, "-c", _TRANSCRIPTION, modele, (texte or "")[:600]], entree=son)
     mots = [MotDit(m["mot"], m["debut"], m["fin"]) for m in json.loads(p.stdout.decode().strip().splitlines()[-1]) if m["mot"]]

@@ -6,10 +6,12 @@ import difflib
 import functools
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[4]
 VIDEOS = RACINE / "videos"
+CACHE = Path.home() / ".cache/studio-video"  # outils et modèles gratuits, hors du projet
 
 FORMATS = {
     "9:16": (1080, 1920),
@@ -340,6 +342,18 @@ def executer(commande: list, entree: bytes | None = None) -> subprocess.Complete
         fin = p.stderr.decode("utf-8", "replace").strip().splitlines()[-8:]
         raise ErreurStudio(f"{commande[0]} a échoué :\n  " + "\n  ".join(fin))
     return p
+
+
+def environnement(nom: str, module: str, paquet: str, quoi: str) -> Path:
+    """Un Python isolé, créé au premier besoin : rien n'est installé dans le projet."""
+    python = CACHE / nom / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    if python.is_file() and subprocess.run([str(python), "-c", f"import {module}"], capture_output=True).returncode == 0:
+        return python
+    print(f"Première fois pour {quoi} : installation de l'outil (une seule fois, environ 1 minute)…", file=sys.stderr, flush=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    executer([sys.executable, "-m", "venv", CACHE / nom])
+    executer([python, "-m", "pip", "install", "-q", "--disable-pip-version-check", paquet])
+    return python
 
 
 @functools.lru_cache(maxsize=256)

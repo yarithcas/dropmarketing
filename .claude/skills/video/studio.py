@@ -310,6 +310,14 @@ def transcrire(a) -> int:
     return 0
 
 
+def parler(a) -> int:
+    from studio import voix
+    texte = Path(a.texte).read_text(encoding="utf-8") if len(a.texte) < 200 and Path(a.texte).is_file() else a.texte
+    sortie, mots = voix.parler(texte, Path(a.sortie), a.vitesse)
+    print(f"{relatif(Path(a.sortie))} : {mots[-1].fin:.1f} s, {len(mots)} mots minutés. Voix gratuite, à faire écouter à l'utilisateur.")
+    return 0
+
+
 def coupes(a) -> int:
     from studio import analyse
     fichier = Path(a.fichier)
@@ -354,7 +362,6 @@ def diagnostic(_) -> int:
     import numpy
     import PIL
     from studio import texte
-    from studio.analyse import VENV
     ok = True
     for outil in ("ffmpeg", "ffprobe"):
         present = shutil.which(outil)
@@ -368,7 +375,8 @@ def diagnostic(_) -> int:
     for nom in ("Inter Black", "Inter Bold"):
         print(f"{nom:14} {texte.chemin_police(nom)}")
     print(f"{'emojis':14} {'en couleur' if texte.police_emoji() else 'absents'}")
-    print(f"{'transcription':14} {'prête' if VENV.is_dir() else 'installée au premier usage'}")
+    for quoi, dossier in (("transcription", "venv"), ("voix gratuite", "voix")):
+        print(f"{quoi:14} {'prête' if (commun.CACHE / dossier).is_dir() else 'installée au premier usage'}")
     try:
         commun.executer(["node", "-e", "require('playwright')"])
         print(f"{'dessins':14} prêts")
@@ -430,6 +438,9 @@ def main() -> int:
     commande("transcrire", transcrire, "minute chaque mot d'une voix (gratuit, en local)", fichier,
              (["--texte"], {"help": "texte exact du script, ou fichier texte : garde son orthographe"}),
              (["--modele"], {"default": "small", "help": "tiny, base, small, medium"}))
+    commande("parler", parler, "dit un texte avec une voix française gratuite, en local", (["texte"], {"help": "le texte, ou un fichier texte"}),
+             (["--sortie"], {"required": True, "help": "par exemple videos/ep1/audio/essai.wav"}),
+             (["--vitesse"], {"type": float, "default": 1.0, "help": "de 0.5 à 1.5"}))
     commande("coupes", coupes, "retire silences et hésitations d'une prise parlée", fichier,
              (["--pause"], {"type": float, "default": 0.45}))
     commande("sons", sons, "liste ou fabrique une musique ou un bruitage", (["nom"], {"nargs": "?"}),

@@ -63,7 +63,7 @@ Les chemins partent du dossier de l'épisode. Un fichier du dépôt s'écrit dep
 La durée d'une scène vient, dans cet ordre :
 
 1. **D'une voix unique pour toute la vidéo** (`audio.voix`, transcrite). Chaque scène porte dans `paroles` les mots dits pendant elle : elle démarre sur son premier mot. Mises bout à bout, les `paroles` redonnent le texte enregistré, dans l'ordre. Un plan sans `paroles` prend sa `duree` sur le silence qui précède la scène suivante.
-2. **De la voix propre à la scène** (`voix`) : durée de la prise, plus `avant` et `apres`. Idéal pour les dialogues, et pour refaire une seule réplique.
+2. **De la voix propre à la scène** (`voix`) : durée de la prise, plus `avant` et `apres`. Idéal pour les dialogues. Avec une voix unique, la scène se loge dans un de ses silences, ou après sa fin : on allonge un épisode sans rien réenregistrer.
 3. **De `duree`**, en secondes.
 4. D'une estimation d'après `paroles` (2,6 mots par seconde), utile avant d'avoir la voix. Sinon la vidéo entière, ou 2,5 s pour une image.
 

@@ -270,8 +270,9 @@ class Montage:
     def _minuter(self) -> None:
         """Place chaque scène, en images entières.
 
-        Une voix globale transcrite commande : chaque scène démarre sur son premier mot. Sinon les
-        scènes s'enchaînent, chacune avec sa durée, sa propre voix ou une estimation.
+        Une voix globale transcrite commande : chaque scène démarre sur son premier mot. Les plans muets
+        et ceux qui ont leur propre voix se logent dans ses silences, ou après sa fin. Sans voix globale,
+        les scènes s'enchaînent, chacune avec sa durée, sa propre voix ou une estimation.
         """
         self.mots_globaux: list[MotDit] = []
         entendus: list[MotDit] = []
@@ -286,7 +287,7 @@ class Montage:
                 entendus.append(MotDit(m.mot, m.debut + debut, m.fin + debut))
         entendus.sort(key=lambda m: m.debut)
         parlantes = [s for s in self.scenes if s.d.get("paroles") and not s.voix]
-        ancrees = bool(entendus and parlantes and not any(s.voix for s in self.scenes))
+        ancrees = bool(entendus and parlantes)
 
         departs = [0.0]
         if ancrees:
@@ -302,7 +303,7 @@ class Montage:
             self.mots_globaux = tous
             fin_voix = tous[-1].fin
             departs = [0.0] * len(self.scenes)
-            muettes: list[int] = []
+            muettes: list[int] = []  # sans mots dans la voix globale : muettes, ou avec leur propre voix
             derniere = None
             for i, s in enumerate(self.scenes):
                 if s.id not in ancres:
@@ -314,6 +315,9 @@ class Montage:
                     depart_j = (departs[j + 1] if j + 1 < i else depart) - self._duree_seule(self.scenes[j])
                     departs[j] = depart_j
                 if muettes and derniere is None:
+                    if departs[0] < -0.05 and any(self.scenes[j].voix for j in muettes):
+                        raise ErreurStudio(f"La voix propre aux scènes placées avant {s.id} est plus longue que le silence du début : "
+                                           f"faire démarrer « audio.voix » {-departs[0]:.1f} s plus tard, avec « debut ».")
                     departs[0] = 0.0
                 elif muettes and departs[muettes[0]] < departs[derniere] + 0.2:
                     noms = ", ".join(self.scenes[j].id for j in muettes)

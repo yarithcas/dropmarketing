@@ -135,6 +135,19 @@ class Minutage(Atelier):
         self.assertAlmostEqual(m.scenes[0].images / 30, 0.5 + 5.4 + 1, delta=0.1)
         self.assertAlmostEqual(m.mots[0].debut, 0.8, delta=0.1)
 
+    def test_allonger_apres_la_voix_unique(self):
+        scenes = [{"id": "a", "paroles": "Il a reçu une photo de lui, prise demain."}, {"id": "b", "paroles": "Le problème ? Sur la photo, il pleure."},
+                  {"id": "noir", "duree": 1}, {"id": "suite", "voix": "audio/voix.wav", "paroles": PHRASE}, {"id": "fin", "duree": 2}]
+        voix = {"voix": {"fichier": "audio/voix.wav"}}
+        m = self.montage({"scenes": scenes, "audio": voix, "sous_titres": True})
+        debuts = [s.debut / 30 for s in m.scenes]
+        self.assertAlmostEqual(debuts[1], 2.9, delta=0.1, msg="la voix unique commande toujours le début")
+        self.assertAlmostEqual(debuts[3], 5.4 + 0.25 + 1, delta=0.1)
+        self.assertAlmostEqual(m.duree, debuts[3] + 5.4 + 0.25 + 2, delta=0.1)
+        self.assertEqual(" ".join(x.mot for x in m.mots).replace("\u00a0", " "), f"{PHRASE} {PHRASE}")
+        with self.assertRaisesRegex(ErreurStudio, "plus tard"):
+            self.montage({"scenes": [scenes[3], *scenes[:2]], "audio": voix})
+
     def test_alignement_resiste_aux_nombres_et_aux_elisions(self):
         entendus = [MotDit("l'", 0, .1), MotDit("homme", .1, .5), MotDit("a", .5, .6), MotDit("trente", .6, .9), MotDit("quatre", .9, 1.2), MotDit("ans", 1.2, 1.5)]
         mots = paroles.aligner(["L'homme", "a", "34", "ans."], entendus)

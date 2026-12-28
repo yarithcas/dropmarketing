@@ -42,9 +42,9 @@ export class Vie {
     if (a.etat === 'attente') return { va: { ...SEUILS[a.id], a: 0 }, geste: 'attention', duree: 14, phrase: "t'attend devant sa porte" };
     if (a.etat === 'travail') { a.tour = (a.tour || 0) + 1; return a.tour % 3 ? this.auPoste(a) : this.aLOutil(a); }
     const d = this.al();
-    if (d < 0.4) return this.auPoste(a, 1.5);
-    if (d < 0.55) return this.aLOutil(a);
-    if (d < 0.86) { const e = this.loisir(a); if (e) return e; }
+    if (d < 0.72) return this.auPoste(a, 1.5); // à la demande de l'actionnaire : au travail, peu de pauses
+    if (d < 0.92) return this.aLOutil(a);
+    if (d < 0.95) { const e = this.loisir(a); if (e) return e; }
     return this.visite(a) || this.auPoste(a);
   }
   libres(sauf) { return Object.values(this.acteurs).filter(b => b.id !== 'vous' && b.id !== sauf && (b.etat === 'repos' || b.etat === 'termine') && !b.occupe && !b.etapes.length && (b.etape?.chezSoi || b.etape?.va?.nom === 'pause')); }

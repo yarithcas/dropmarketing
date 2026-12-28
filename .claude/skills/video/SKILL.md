@@ -70,7 +70,7 @@ Une ou deux vidéos par jour ne se font pas une par une. Travaille par lots de 4
 5. **Cut** monte les épisodes, plusieurs à la fois.
 6. **Carl** montre toutes les vidéos du lot, en entier, avec leurs dates. Quand l'utilisateur les a vues, un seul oui suffit pour tout programmer.
 
-Avant un lot, dis à l'utilisateur ce qu'il coûte : les caractères de voix, et une bonne part de son quota Claude. Fais d'abord un épisode entier, montre-le, et ne lance la suite qu'après son avis.
+Avant un lot, dis à l'utilisateur ce qu'il coûte : les caractères de voix, et une bonne part de son quota Claude. Fais d'abord un épisode entier, montre-le, et ne lance la suite qu'après son avis. « Travaillez en autonomie » n'est pas un avis sur la vidéo : relis d'abord les réunions du bureau, il y répond souvent.
 
 ## Le brief d'un agent
 

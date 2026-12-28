@@ -1,0 +1,7 @@
+# Ce dépôt est public. Les vidéos, la stratégie et les statistiques restent privées :
+# elles sont gardées dans le bureau de l'équipe (voir « studio.py sauvegarde »).
+*
+!.gitignore
+!LISEZ-MOI.md
+!chartes/
+!chartes/dropmarketing.json

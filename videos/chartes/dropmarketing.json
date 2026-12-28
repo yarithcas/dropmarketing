@@ -1,0 +1,19 @@
+{
+  "nom": "DropMarketing",
+  "couleurs": {
+    "principale": "#ff9f1a",
+    "secondaire": "#00bfa6",
+    "texte": "#1f2937",
+    "clair": "#ffffff",
+    "sombre": "#111827",
+    "accent-fonce": "#c2560a",
+    "fond": ["#fff3e6", "#fffaf5"]
+  },
+  "polices": {"titre": "Inter Black", "texte": "Inter Bold", "logo": "Inter Bold"},
+  "logo": {"texte": "DropMarketing", "points": ["#f85149", "#fdba74", "#00bfa6"], "couleur": "texte"},
+  "styles": {
+    "titre": {"accent": "accent-fonce"},
+    "texte": {"accent": "accent-fonce"},
+    "bulle": {"accent": "accent-fonce"}
+  }
+}

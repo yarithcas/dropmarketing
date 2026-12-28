@@ -472,7 +472,10 @@ class Montage:
         p = n / max(1, s.images - 1)
         mouvement = d.get("mouvement", "fixe")
         zoom = 1 + amplitude * {"zoom-avant": p, "zoom-arriere": 1 - p}.get(mouvement, 1.0 if amplitude else 0.0)
-        zoom = max(1.0, zoom)
+        serre = d.get("zoom", 1)
+        if not 1 <= serre <= 3:
+            raise ErreurStudio("« zoom » va de 1 (image entière) à 3 (très serré).")
+        zoom = max(1.0, zoom) * serre
         base = max(l / image.width, h / image.height)
         bl, bh = l / (base * zoom), h / (base * zoom)
         cx, cy = d.get("centre", [0.5, 0.5])

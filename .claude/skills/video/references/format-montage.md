@@ -82,6 +82,7 @@ La durée d'une scène vient, dans cet ordre :
 | `fond` | Couleur (`#rrggbb` ou nom de la charte) ou dégradé `["#haut", "#bas"]` |
 | `assombrir` | 0 à 1, pour détacher un texte |
 | `noir` | `true` : l'écran s'éteint exprès pendant cette scène, le contrôle ne le signale pas comme une panne |
+| `zoom` | Cadre plus serré dès la première image, autour de `centre` : 1.4 agrandit de 40 %. Pour couper un plan long en deux grosseurs |
 | `mouvement` | `fixe`, `zoom-avant`, `zoom-arriere`, `pan-gauche`, `pan-droite`, `pan-haut`, `pan-bas` |
 | `intensite` | Force du mouvement : 0.1 agrandit de 10 % |
 | `luminosite`, `contraste`, `saturation` | 1 = inchangé. Sert à raccorder deux plans |
@@ -141,6 +142,7 @@ Un écran prêt à l'emploi, le même à chaque épisode : la question, deux car
 | `image_a`, `image_b` | Deux images carrées, facultatives : les cartes se mettent côte à côte, l'image en haut. On choisit d'un coup d'œil |
 | `consigne` | « Écris A ou B en commentaire » par défaut, `""` pour la retirer |
 | `apparitions` | Secondes d'arrivée de la question, de A et de B : `[0, 0.5, 0.9]`. À caler sur la voix |
+| `haut` | Le vote commence plus bas : 0.26 laisse le premier quart de l'écran à un visage |
 | `barre` | `false` retire la barre de temps |
 | `choisi` | `"a"` ou `"b"` : montre le résultat du vote précédent. L'autre carte s'efface |
 

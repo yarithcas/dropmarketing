@@ -139,7 +139,7 @@ SCHEMAS = {
     },
     "vote": {
         "id": str, "scene": str, "decalage": NOMBRE, "duree": NOMBRE, "question": str, "a": str, "b": str,
-        "image_a": str, "image_b": str, "consigne": str, "apparitions": list, "barre": bool, "choisi": ("a", "b"), "note": str,
+        "image_a": str, "image_b": str, "haut": NOMBRE, "consigne": str, "apparitions": list, "barre": bool, "choisi": ("a", "b"), "note": str,
     },
     "reglages": {"duree": list, "vote": bool, "note": str},
     "scene": {
@@ -147,7 +147,7 @@ SCHEMAS = {
         "duree": NOMBRE, "debut": NOMBRE,
         "vitesse": NOMBRE, "cadrage": CADRAGES, "centre": list, "largeur": NOMBRE, "position": POSITIONS,
         "fond": (str, list), "assombrir": NOMBRE, "noir": bool,
-        "mouvement": MOUVEMENTS, "intensite": NOMBRE,
+        "zoom": NOMBRE, "mouvement": MOUVEMENTS, "intensite": NOMBRE,
         "luminosite": NOMBRE, "contraste": NOMBRE, "saturation": NOMBRE,
         "transition": TRANSITIONS, "duree_transition": NOMBRE,
         "garder_son": ("voix", "ambiance"), "volume": NOMBRE, "note": str,

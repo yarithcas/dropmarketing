@@ -83,6 +83,10 @@ def poser(m, d: dict, creer) -> list:
     ident = d["id"]
     debut, fin = m.instants({k: v for k, v in d.items() if k in ("scene", "decalage", "duree")}, ident)
     haut, _, bas, _ = (v * m.k for v in MARGES[m.format])
+    if "haut" in d:  # un visage occupe le haut de l'image : le vote commence plus bas
+        if not 0 <= d["haut"] <= 0.5:
+            raise ErreurStudio(f"{ident} : « haut » va de 0 à 0.5 (0.26 = commencer au quart de l'écran).")
+        haut = max(haut, d["haut"] * m.h)
     place, l = m.h - bas - haut, m.largeur_utile(m.h - bas)
     choisi, question = d.get("choisi"), d.get("question", "").strip()
     consigne = d.get("consigne", "" if choisi else "Écris *A* ou *B* en commentaire").strip()

@@ -317,6 +317,23 @@ class Vote(Atelier):
             self.assertEqual((a.y, a.sprite.l, a.sprite.h), (b.y, b.sprite.l, b.sprite.h))
             self.assertLess(a.x, b.x)
 
+    def test_haut_laisse_la_place_a_un_visage(self):
+        images = {"image_a": "medias/uni.png", "image_b": "medias/rampe.png"}
+        m = self.montage({"scenes": self.SCENES, "vote": {**self.VOTE, **images, "haut": 0.26}})
+        self.assertGreaterEqual(min(c.y - c.sprite.h / 2 for c in m.calques), 0.26 * m.h - 1)
+        self.assertNotRegex(self.messages(m), "vote")
+        with self.assertRaisesRegex(ErreurStudio, "haut"):
+            self.montage({"scenes": self.SCENES, "vote": {**self.VOTE, "haut": 0.9}})
+
+    def test_zoom_serre_des_la_premiere_image(self):
+        scene = {"id": "s1", "source": "medias/rampe.png", "duree": 1}
+        large = self.montage({"scenes": [scene]}).image(0)
+        serre = self.montage({"scenes": [{**scene, "zoom": 2}]}).image(0)
+        ecart = lambda i: sum(abs(a - b) for a, b in zip(i.getpixel((2, 2)), i.getpixel((i.width - 3, i.height - 3))))
+        self.assertLess(ecart(serre), ecart(large))
+        with self.assertRaisesRegex(ErreurStudio, "zoom"):
+            self.montage({"scenes": [{**scene, "zoom": 0.5}]}).image(0)
+
     def test_le_temps_se_vide_et_le_choix_se_voit(self):
         m = self.montage({"scenes": self.SCENES, "vote": self.VOTE})
         barre = m.calques[-1]
